@@ -151,7 +151,7 @@ test('reportNotices dry run opens nothing, and no notices means no GitHub calls'
 
 test('the review check workflow is read-only and keeps secrets out of the GitHub steps', () => {
   const yml = readFileSync(new URL('../.github/workflows/cws-review-monitor.yml', import.meta.url), 'utf8');
-  assert.match(yml, /cron: '17 \* \* \* \*'/);
+  assert.match(yml, /cron: '23 \* \* \* \*'/);
   // Never the publishing script, never an upload mode, never reachable from a pull request.
   assert.doesNotMatch(yml, /cws-publish\.mjs|--mode |pull_request/);
   assert.match(yml, /group: chrome-web-store-review-check/);
