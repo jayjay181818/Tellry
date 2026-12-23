@@ -16,13 +16,21 @@ An engine is what makes the speech. Open **Settings → Voices** to compare them
 | Piper | Your computer | More languages, with a small download for each voice |
 | Kitten TTS | Your computer | The smallest downloads, and up to 16 languages including Japanese |
 | System voices | Your computer or online | Starting at once with nothing to download |
-| OpenAI, ElevenLabs, Google Gemini, OpenRouter | Online, with your own key | Their voices, at their prices |
+| OpenAI, ElevenLabs, Google Gemini, Google Cloud TTS, OpenRouter | Online, with your own key | Their voices, at their prices |
 | Your server | A server you run or rent | [Your own speech server](servers.md) |
 
 > [!IMPORTANT]
 > Online voices and servers receive the text they read, including emails and chats. Voices that run on your computer don't send it anywhere.
 
 If you use OpenAI, check [whether your model changes on 6 January](keys-and-costs.md#openai-voices-on-6-january-2027). If you use Gemini, see [what to do when Google limits requests](problems.md#gemini-asks-tellry-to-slow-down).
+
+## Google Cloud Text-to-Speech
+
+Tellry starts with a voice that runs on your computer. To use Google Cloud instead, [add a Google Cloud key](keys-and-costs.md#google-cloud-text-to-speech), then choose **Google Cloud TTS** in **Settings → Voices** and allow access to Google.
+
+The starter list includes US and UK English. With your key, Tellry can get more voices from Google. Press **Refresh voices** for the latest list. If that fails, the saved list stays available. Speaking still needs an internet connection.
+
+Choose **Language and region** here to enable a different language. The popup offers voices for that selection. If your model is unavailable in the new language, Tellry asks before switching models. Cancelling keeps your current choice. Refreshing the list leaves your saved voice alone, even if Google stops listing it.
 
 ## Pick a voice
 

@@ -73,3 +73,12 @@ Tellry reads text aloud. No account, API key or paid service is needed for the m
 - The permission to access arbitrary sites is optional. To check the scope, queue a page on a new host and inspect which site Chrome asks to allow.
 
 [Privacy policy](https://jayjay181818.github.io/Tellry/privacy.html)
+
+## Google Cloud TTS in the next build
+
+These steps apply only to a build that includes Google Cloud TTS. Version 4.10.1 does not include it.
+
+1. In a fresh profile, verify that Tellry starts with the local voice. In **Settings → Voices**, select **Google Cloud TTS**. Decline access and check that the previous voice remains selected.
+2. Select it again and allow access to the Google Cloud speech service. The English starter list is available without a key. The provider uses Tellry's existing key controls and remains separate from Gemini.
+3. Optional, with your own Cloud Text-to-Speech key, press **Refresh voices**. The list request sends no reading text. Confirm the chosen voice and model stay the same. Choose another language in **Settings** and check the popup shows voices for that language.
+4. A paid preview sends a fixed sample to Google and can incur charges. Reading or exporting sends the text to be spoken. No key or paid request is needed to test the default local voice.

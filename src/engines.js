@@ -1,3 +1,4 @@
+import { cloudSpeech, CLOUD_SPEECH_URL } from './cloud-tts.js';
 import { requireRemoteSpeech } from './on-device.js';
 // Text-to-speech engines. Each synthesize() returns a playable audio Blob.
 import { KITTEN_VOICES, isRealtimeModel, speechFields, OPENAI_REALTIME_VOICES, GEMINI_VOICES } from './settings.js';
@@ -90,7 +91,7 @@ async function withRetries(attempt, label, { onStatus, signal, onAttempt, onAtte
 }
 
 /**
- * POSTs to a speech API and reads the whole response as a Blob or JSON, with time limits and up to
+ * Reads the response as a Blob, JSON or with a provider decoder, with time limits and up to
  * two retries for network errors, time-outs, 408, 429 (except quota errors) and 5xx. `signal`
  * cancels it, between tries too.
  */
@@ -175,6 +176,7 @@ async function requestOnce(url, init, label, as, timeouts, signal) {
       let message = '';
       let raw = '';
       let limit = null;
+      let invalidCloudKey = false;
       try {
         const body = await (await readBody()).text();
         raw = body;
@@ -183,6 +185,9 @@ async function requestOnce(url, init, label, as, timeouts, signal) {
           message = serverMessage(json);
           raw = JSON.stringify(json, null, 2);
           if (res.status === 429) limit = googleLimit(json);
+          if (res.status === 400 && url === CLOUD_SPEECH_URL && Array.isArray(json?.error?.details)) {
+            invalidCloudKey = json.error.details.some((item) => item?.reason === 'API_KEY_INVALID');
+          }
         } catch {
           message = body;
         }
@@ -190,6 +195,7 @@ async function requestOnce(url, init, label, as, timeouts, signal) {
       const error = new Error(`${label} ${res.status}: ${(message || res.statusText).slice(0, 1000)}`);
       if (raw && raw.trim() !== message.trim()) error.detail = raw.slice(0, 4000);
       error.status = res.status;
+      if (invalidCloudKey) error.code = 'key-rejected';
       if (limit) {
         error.code = limit.code;
         error.retryable = limit.code === 'rate-limit' && !(limit.seconds > 60);
@@ -209,6 +215,7 @@ async function requestOnce(url, init, label, as, timeouts, signal) {
     }
 
     const blob = await readBody();
+    if (typeof as === 'function') return as(blob);
     if (as === 'json') {
       try {
         return JSON.parse(await blob.text());
@@ -656,7 +663,7 @@ async function elevenlabsSpeech(s, text, { alignment, lang, ...options }) {
 
 // --- Engine dispatch ----------------------------------------------------------------------------
 
-const ENGINE_LABELS = { openai: 'OpenAI', localServer: 'Local server', elevenlabs: 'ElevenLabs', openrouter: 'OpenRouter', gemini: 'Gemini' };
+const ENGINE_LABELS = { openai: 'OpenAI', localServer: 'Local server', elevenlabs: 'ElevenLabs', openrouter: 'OpenRouter', googlecloud: 'Google Cloud TTS', gemini: 'Gemini' };
 
 // Word timings a voice service sent with a clip, kept beside the clip's Blob (see word-timing.js).
 const providerTimings = new WeakMap();
@@ -733,6 +740,7 @@ export async function synthesize(settings, text, { onStatus, signal, onAttempt, 
         throw error;
       }
     }
+    case 'googlecloud': return cloudSpeech(settings.googlecloud, text, options, request);
     case 'gemini': {
       const s = settings.gemini;
       requireKey(s.apiKey, 'Gemini');

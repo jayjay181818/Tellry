@@ -27,7 +27,7 @@ function samePreview(previous, current, chapter) {
 }
 
 const ENGINES = {
-  openai: 'OpenAI', elevenlabs: 'ElevenLabs', openrouter: 'OpenRouter', localServer: 'Your server', gemini: 'Google Gemini',
+  openai: 'OpenAI', elevenlabs: 'ElevenLabs', openrouter: 'OpenRouter', localServer: 'Your server', gemini: 'Google Gemini', googlecloud: 'Google Cloud TTS',
   kokoro: 'Kokoro', phonon: 'Phonon', piper: 'Piper', supertonic: 'Supertonic', kitten: 'Kitten TTS', system: 'System voice',
 };
 

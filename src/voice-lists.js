@@ -1,3 +1,4 @@
+import { cloudLocale, cloudFamilies, cloudVoices, chooseCloud } from './google-catalog.js';
 import { requireRemoteSpeech } from './on-device.js';
 // The voices and models each engine offers, the words for the voice in use, and the changes a
 // choice makes to the settings. Shared by the popup's voice chooser and the settings page, and the
@@ -35,6 +36,7 @@ import { languageName } from './voice-catalog.js';
 export const VOICE_PATHS = {
   openai: 'openai.voice',
   elevenlabs: 'elevenlabs.voiceId',
+  googlecloud: 'googlecloud.voice',
   gemini: 'gemini.voice',
   openrouter: 'openrouter.voice',
   kokoro: 'kokoro.voice',
@@ -50,6 +52,7 @@ export const VOICE_PATHS = {
 export const MODEL_PATHS = {
   openai: 'openai.model',
   elevenlabs: 'elevenlabs.model',
+  googlecloud: 'googlecloud.model',
   gemini: 'gemini.model',
   openrouter: 'openrouter.model',
 };
@@ -122,6 +125,9 @@ export function voiceChoices(engine, settings, { models = {}, live = {} } = {}) 
       choices = openaiVoicesFor(settings.openai?.model).map((value) => ({
         value, label: value, detail: value === 'marin' || value === 'cedar' ? 'Recommended by OpenAI' : undefined,
       }));
+      break;
+    case 'googlecloud':
+      choices = cloudVoices(settings.googlecloud);
       break;
     case 'gemini':
       choices = GEMINI_VOICES.map((value) => ({ value, label: value }));
@@ -209,6 +215,14 @@ export function modelChoices(engine, settings, { models = {}, live = {}, today =
         return { value, label: name, detail: [about.join(' · '), cost].filter(Boolean).join(' · ') || undefined };
       });
   }
+  if (engine === 'googlecloud') {
+    const known = new Map(choices.map((c) => [c.value, c]));
+    choices = cloudFamilies(cloudLocale(settings.googlecloud)).map((label) => {
+      const value = label.toLowerCase();
+      const choice = known.get(value);
+      return { value, label: choice?.label ?? label, detail: choice?.detail || 'Price unknown' };
+    });
+  }
   if (saved && !choices.some((choice) => choice.value === saved)) choices.unshift({ value: saved, label: saved });
   return choices;
 }
@@ -241,6 +255,8 @@ export function weightChoices(engine, settings) {
 
 /** Sets the engine's voice. */
 export function chooseVoice(settings, engine, value) {
+  // A delayed picker click must not undo a newer language or model choice in Settings.
+  if (engine === 'googlecloud' && !cloudVoices(settings.googlecloud).some((v) => v.value === value)) return;
   setPath(settings, VOICE_PATHS[engine], String(value ?? ''));
 }
 
@@ -249,6 +265,7 @@ export function chooseVoice(settings, engine, value) {
  * voice stays if the new model has it, and otherwise becomes the model's default (or first) voice.
  */
 export function chooseModel(settings, engine, model, { live = {} } = {}) {
+  if (engine === 'googlecloud') return chooseCloud(settings.googlecloud, cloudLocale(settings.googlecloud), model);
   // Kitten: each model keeps its own voice and language, so going back to one restores them.
   if (engine === 'kitten') {
     settings.kitten = chooseKittenModel(settings.kitten, String(model), KITTEN_VOICES);
@@ -316,6 +333,7 @@ export function describeVoice(settings, sources = {}) {
     const model = savedModel(settings, engine);
     const label = engine === 'openrouter' ? sources.live?.openrouter?.[model]?.name ?? model : modelName(sources.models?.[engine]?.[model], model);
     if (label) parts.push(label);
+    if (engine === 'googlecloud') parts.push(cloudLocale(settings.googlecloud));
   } else if (choice?.detail && engine !== 'localServer' && engine !== 'piper') {
     parts.push(choice.detail);
   } else if (engine === 'piper' && choice?.group) {

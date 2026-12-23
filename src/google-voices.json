@@ -1,0 +1,11 @@
+{
+  "en-US": {
+    "Chirp3-HD": ["Kore:F", "Puck:M"],
+    "Standard": ["C:F", "D:M"],
+    "Wavenet": ["C:F", "D:M"]
+  },
+  "en-GB": {
+    "Chirp3-HD": ["Kore:F", "Puck:M"],
+    "Standard": ["A:F", "B:M"]
+  }
+}

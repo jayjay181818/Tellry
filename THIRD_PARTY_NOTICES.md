@@ -100,7 +100,7 @@ Their licences apply to your use of them.
 | [Kitten TTS Nano 0.8](https://huggingface.co/KittenML/kitten-tts-nano-0.8-int8) (KittenML) | Apache-2.0 |
 | [Kitten TTS 2 Nano](https://huggingface.co/KittenML/kitten-tts-2-nano) and [Mini](https://huggingface.co/KittenML/kitten-tts-2-mini) (KittenML), at the commits pinned in `src/kitten2-catalog.js` | Apache-2.0 |
 
-Cloud voices (OpenAI, ElevenLabs, Google Gemini, OpenRouter and the providers it routes to) are used under your own account and those providers' terms.
+Cloud voices (OpenAI, ElevenLabs, Google Gemini, Google Cloud Text-to-Speech, OpenRouter and the providers it routes to) are used under your own account and those providers' terms.
 
 ## Licence texts
 

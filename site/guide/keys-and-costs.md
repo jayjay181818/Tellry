@@ -1,6 +1,6 @@
 # Keys and costs
 
-Tellry is free. The voices that run on your computer are free too. OpenAI, ElevenLabs, Google Gemini and OpenRouter charge you directly, through an API key from their website.
+Tellry is free. The voices that run on your computer are free too. OpenAI, ElevenLabs, Google Gemini, Google Cloud Text-to-Speech and OpenRouter charge you directly, through an API key from their website.
 
 ## Add a key
 
@@ -12,6 +12,12 @@ For Gemini, you must be 18 or over. Check [Google's terms](https://aistudio.goog
 4. Choose the service in **Settings → Voices**.
 
 ![The API keys page with three ways to keep keys and a list of services, each with an Add button](images/api-keys.webp "You can change or delete each key here. Deleting it from Tellry doesn't cancel it with the service.")
+
+## Google Cloud Text-to-Speech
+
+Use a key from a Google Cloud project with the Cloud Text-to-Speech API enabled. Restrict the key to that API. Google Cloud TTS has its own entry in Tellry, separate from Gemini.
+
+Tellry uses the key to list voices. Playing a preview, reading aloud or exporting audio can incur charges. Prices vary by model and are shown per 1,000 characters when known. A missing estimate does not mean a voice is free. Check [Google Cloud pricing](https://cloud.google.com/text-to-speech/pricing) and set a spending limit before listening.
 
 ## Choose how keys are kept
 

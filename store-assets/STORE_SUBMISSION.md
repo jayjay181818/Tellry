@@ -2,6 +2,14 @@
 
 Compared with 4.10.0, only the version changes in the manifest. This update improves how Tellry handles voice service limits, retries and model changes. Check the final ZIP and dashboard declarations before submitting. The [reviewer notes](REVIEWER_NOTES.md) include checks that need no account or paid service.
 
+## For the next submission with Google Cloud TTS
+
+Keep the 4.10.1 listing below as the release record. Before submitting a build with this provider, publish and verify the updated privacy page, check the dashboard disclosures and add the following to the listing under “Choose how you listen”.
+
+> Google Cloud Text-to-Speech is optional and uses your own Cloud API key. It starts in English. Choose another language in Settings. Tellry can request the voice list without sending reading text. Google receives the text it speaks and may charge for speech.
+
+The existing optional host permissions cover access to https://texttospeech.googleapis.com/ for voice lookup and synthesis. Include that purpose in the host permission explanation. Check the final manifest and use the [Google Cloud review steps](REVIEWER_NOTES.md#google-cloud-tts-in-the-next-build) for the new submission.
+
 ## Store listing
 
 **Category:** Productivity (Accessibility is also a reasonable alternative)

@@ -19,7 +19,7 @@ The default voice, Kokoro, is free and runs on your own computer. You don't need
 
 | You want to | Go to |
 |---|---|
-| Try other voices, or use OpenAI, ElevenLabs or Gemini | [Choose a voice](voices.md) |
+| Try other voices, or use OpenAI, ElevenLabs, Gemini or Google Cloud TTS | [Choose a voice](voices.md) |
 | Listen on a train or plane | [Listen offline](offline.md) |
 | Start partway down, read a selection or queue pages | [Read a page](reading.md) |
 | Fix how a name is said, or skip links and footnotes | [Change how it sounds](sound.md) |

@@ -689,8 +689,8 @@ async function handleFromTab(msg, tabId, title, tabUrl) {
           if (error instanceof SecretsLockedError && await speechFailed(tabId, event, { sendError: false })) return { ok: true };
           throw error;
         }
-        // Gemini can ask for a wait of up to a minute (engines.js): too long if a backup can read on.
-        const backupReady = speech.engine === 'gemini' && !msg.localChat && await backupLeft({
+        // Google can ask for a wait of up to a minute (engines.js): too long if a backup can read on.
+        const backupReady = (speech.engine === 'gemini' || speech.engine === 'googlecloud') && !msg.localChat && await backupLeft({
           settings, voice, saved: (await chrome.storage.session.get(FALLBACK_KEY))[FALLBACK_KEY], canUse: usable,
         });
         if (overtaken()) return { ok: true }; // stopped, or another sentence asked for, meanwhile

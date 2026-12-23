@@ -1,3 +1,5 @@
+import { mountDiscovery } from './google-discovery.js';
+import { mountGoogle } from './google-controls.js';
 import { HISTORY_KEY, historyChoice, clearHistory } from './positions.js';
 import { applyPack, hasWebGpu } from './model-downloads.js';
 import { mountDownloads } from './downloads-ui.js';
@@ -63,6 +65,8 @@ let settingsLoaded;
 const settingsReady = new Promise((resolve) => { settingsLoaded = resolve; });
 // What the voice lists are made from: models.json, and the lists a provider or the browser gives.
 const sources = { models: {}, live: {} };
+let googleDiscovery;
+let renderGoogle = () => {};
 let webGpu = false;
 let refreshDownloads;
 // The day the page shows prices and models for; it follows the date while the page is open.
@@ -364,6 +368,7 @@ async function showSavedEngine() {
 
 // The settings of the engine in use, under the cards.
 function showEngine() {
+  googleDiscovery?.sync();
   const engine = deviceVoice(settings);
   for (const el of $$('.engine')) el.classList.toggle('active', el.dataset.engine === engine);
   $('#engine-settings-title').textContent = ENGINE_NAMES[engine] ?? engine;
@@ -376,11 +381,11 @@ function showEngine() {
 // --- Voice and model lists (voice-lists.js, shared with the popup's voice chooser) ---
 
 const VOICE_SELECTS = {
-  openai: '#openai-voices', elevenlabs: '#elevenlabs-voices', gemini: '#gemini-voices', openrouter: '#openrouter-voices',
+  openai: '#openai-voices', elevenlabs: '#elevenlabs-voices', googlecloud: '#googlecloud-voices', gemini: '#gemini-voices', openrouter: '#openrouter-voices',
   kokoro: '#kokoro-voices', phonon: '#phonon-voices', supertonic: '#supertonic-voices', piper: '#piper-voices', kitten: '#kitten-voices',
   localServer: '#local-voices', system: '#system-voices',
 };
-const MODEL_SELECTS = { openai: '#openai-models', elevenlabs: '#elevenlabs-models', gemini: '#gemini-models', openrouter: '#openrouter-models' };
+const MODEL_SELECTS = { openai: '#openai-models', elevenlabs: '#elevenlabs-models', googlecloud: '#googlecloud-models', gemini: '#gemini-models', openrouter: '#openrouter-models' };
 
 function fillVoices(engine) {
   const choices = voiceChoices(engine, settings, sources);
@@ -439,6 +444,7 @@ function bindKittenChoices() {
 }
 
 function fillAllChoices() {
+  renderGoogle();
   for (const engine of Object.keys(MODEL_SELECTS)) fillModels(engine);
   fillKittenChoices();
   for (const engine of Object.keys(VOICE_SELECTS)) fillVoices(engine);
@@ -644,6 +650,7 @@ async function loadKeys() {
     setPath(settings, path, values?.[id] ?? '');
   }
   refreshKeyInputs();
+  googleDiscovery?.sync();
   showKeyState();
   // Locked keys are explained under API keys and in each key field; any other reason goes here, and
   // is cleared once the keys can be read again.
@@ -1399,12 +1406,13 @@ function bindFields() {
         $('#rate-out').textContent = rateText(v);
         updateRangeFill(el);
       }
-      if (key === 'openai.model' || key === 'openrouter.model') {
+      if (key === 'openai.model' || key === 'openrouter.model' || key === 'googlecloud.model') {
         const engine = key.split('.')[0];
         chooseModel(settings, engine, v, sources); // keeps the voice if the new model has it
         fillVoices(engine);
         updateStyleField();
       }
+      if (key === 'googlecloud.model' || key === 'googlecloud.voice') renderGoogle();
       if (key === 'supertonic.language') fillVoices('supertonic');
       if (key === 'display.accent') themeColour.show(v); // shown the moment it's chosen, saved a moment later
       if (key === 'localServer.voices') fillVoices('localServer');
@@ -1637,6 +1645,24 @@ async function init() {
   $('#local-test-play').onclick = () => sampleUrl && new Audio(sampleUrl).play().catch(() => {});
   $('#local-profile').onchange = () => useProfile($('#local-profile').value);
   $('#local-cost').onchange = () => chooseServerCost($('#local-cost').value);
+  function refreshGoogle() {
+    fillModels('googlecloud');
+    fillVoices('googlecloud');
+    renderGoogle();
+    $('#voice-dialog').dispatchEvent(new Event('refresh'));
+  }
+  renderGoogle = mountGoogle({
+    $, current: () => settings, models: sources.models,
+    changed() {
+      refreshGoogle();
+      renderCards();
+      scheduleSave();
+    },
+  });
+  googleDiscovery = mountDiscovery({
+    $, current: () => settings, editing: () => editing('googlecloud'), changed: refreshGoogle,
+  });
+  renderGoogle();
   $('#local-add').onclick = addServer;
   $('#local-delete').onclick = deleteServer;
   $('#local-profile-name').addEventListener('input', () => {

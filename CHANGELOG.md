@@ -4,6 +4,10 @@ What changed in each version of Tellry, a fork of [Narro](https://github.com/swr
 to 1.3.1 are the original project's; see its releases for those. [FORK_CHANGES.md](FORK_CHANGES.md)
 explains the fork's changes in more depth.
 
+## Unreleased
+
+- Google Cloud Text-to-Speech is available as an optional voice provider with your own API key. Existing voice settings stay the same. Google Cloud starts in English. Choose another language in **Settings → Voices**. Refreshing the list keeps your selected voice and model.
+
 ## 4.10.1 (23 December 2026)
 
 - **OpenAI** [retires `gpt-4o-mini-tts` on 6 January 2027](https://developers.openai.com/api/docs/deprecations). If you use it, Tellry then switches to `gpt-realtime-2.1-mini`. Tellry estimates the cost will rise from $0.0144 to $0.024 a minute. The player shows the new price and any change of voice until you dismiss the notice. You can choose another voice in **Settings → Voices**.

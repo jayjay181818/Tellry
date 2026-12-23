@@ -1,3 +1,4 @@
+import { cloudVoices, localeName } from './google-catalog.js';
 // The voices a voice picker offers, as plain data: what each voice is called, what is known about it
 // (language, accent, gender), what reading with it costs, what hearing its preview costs, and the
 // key-free voice target (voice-targets.js) that choosing it saves. No browser APIs and no DOM: the
@@ -20,18 +21,18 @@ import { DEFAULT_SETTINGS, ENGINES, GEMINI_VOICES, KITTEN_MODEL_NAMES, KITTEN_VO
 import { isKitten2, kitten2Files, kitten2Languages, kitten2VoiceDescription, kitten2Voices } from './kitten2.js';
 import { normaliseTarget, voiceTarget } from './voice-targets.js';
 import { PREVIEW_TEXT, previewTier, previewEstimate, safeSampleUrl } from './previews.js';
-import { priceInForce } from './cost.js';
+import { priceInForce, costText } from './cost.js';
 import { parseVoiceList, voiceChoices } from './local-server.js';
 import { profileLabel, hostName, serverCost, serverEndpoint } from './local-profiles.js';
 
 // The setting that holds each engine's voice.
 export const VOICE_FIELD = {
-  openai: 'voice', elevenlabs: 'voiceId', gemini: 'voice', openrouter: 'voice', kokoro: 'voice',
+  openai: 'voice', elevenlabs: 'voiceId', googlecloud: 'voice', gemini: 'voice', openrouter: 'voice', kokoro: 'voice',
   phonon: 'voice', supertonic: 'voice', piper: 'voice', kitten: 'voice', localServer: 'voice', system: 'voiceName',
 };
 export const CATALOG_ENGINES = Object.keys(VOICE_FIELD);
 const IN_BROWSER = new Set(['kokoro', 'phonon', 'supertonic', 'piper', 'kitten']);
-const SHORT = { openai: 'OpenAI', elevenlabs: 'ElevenLabs', gemini: 'Google Gemini', openrouter: 'OpenRouter', kokoro: 'Kokoro', phonon: 'Phonon', supertonic: 'Supertonic', piper: 'Piper', kitten: 'Kitten TTS', localServer: 'Your server', system: 'System voices' };
+const SHORT = { openai: 'OpenAI', elevenlabs: 'ElevenLabs', googlecloud: 'Google Cloud TTS', gemini: 'Google Gemini', openrouter: 'OpenRouter', kokoro: 'Kokoro', phonon: 'Phonon', supertonic: 'Supertonic', piper: 'Piper', kitten: 'Kitten TTS', localServer: 'Your server', system: 'System voices' };
 export const engineName = (engine) => SHORT[engine] || ENGINES[engine]?.label || engine;
 
 // Sorted keys, so a target given in any order has one key.
@@ -119,6 +120,10 @@ function readingCost(engine, settings, costs, today, server) {
     return { cost, costLabel: { free: 'Free · your server', paid: 'Paid · your server' }[cost] || 'Cost unknown' };
   }
   if (engine === 'elevenlabs') return { cost: 'paid', costLabel: 'Paid · from your plan' };
+  if (engine === 'googlecloud') {
+    const price = costText(costs?.googlecloud?.[settings.googlecloud?.model], today);
+    return { cost: 'paid', costLabel: price || 'Paid · price unknown' };
+  }
   if (engine === 'openrouter') return { cost: 'paid', costLabel: 'Paid · priced by model' };
   const known = perMinute(costs, engine, settings?.[engine]?.model, today);
   return { cost: 'paid', costLabel: known ? `${known.estimated ? 'About ' : ''}${money(known.price)}/min` : 'Paid' };
@@ -176,6 +181,12 @@ const ENGINE_VOICES = {
     return openaiVoicesFor(model).map((voice) => ({
       voice, name: voice,
       details: join(model, isRealtimeModel(model) && (voice === 'marin' || voice === 'cedar') && 'recommended by OpenAI'),
+    }));
+  },
+  googlecloud(settings) {
+    return cloudVoices(settings.googlecloud).map(v => ({
+      voice: v.value, name: v.label, language: localeName(v.locale), gender: v.detail,
+      details: join(localeName(v.locale), v.detail, settings.googlecloud.model),
     }));
   },
   gemini(settings, lists) {

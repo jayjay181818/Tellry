@@ -24,7 +24,7 @@ export const PREVIEW_TEXT = 'Hello! This is how I sound reading an article aloud
 // The same sentence in the other languages of the voices that read one language: Kitten TTS 2's
 // (each voice's model file is that language's), Supertonic's (the language chosen for it) and
 // Piper's (each voice is trained on one). A German voice previews in German and a Japanese voice in
-// Japanese, which it couldn't read from the English. Every voice here is free (in the browser).
+// Japanese. Google Cloud uses the same fixed samples for configured languages.
 export const PREVIEW_TEXTS = {
   da: 'Hej! Sådan lyder jeg, når jeg læser en artikel højt.',
   de: 'Hallo! So klinge ich, wenn ich einen Artikel vorlese.',
@@ -44,8 +44,8 @@ export const PREVIEW_TEXTS = {
 };
 
 /**
- * What a preview says in `settings`' voice: its language's sentence for Kitten TTS 2, Supertonic
- * and Piper; PREVIEW_TEXT (English) for every other voice, and for a language without a sentence.
+ * Kitten TTS 2, Supertonic, Piper and Google Cloud use a sample in the selected
+ * language when available. Other voices use the English sample.
  */
 export function previewText(settings) {
   const language = previewLanguage(settings);
@@ -56,6 +56,7 @@ export function previewText(settings) {
 // chosen language, and a Piper voice's own ('de_DE-thorsten-high': 'de').
 function previewLanguage(settings) {
   if (settings?.engine === 'kitten') return KITTEN2_MODEL_IDS.includes(settings.kitten?.model) ? settings.kitten.language : 'en';
+  if (settings?.engine === 'googlecloud') return settings.googlecloud?.voice?.split('-')[0];
   if (settings?.engine === 'supertonic') return settings.supertonic?.language;
   if (settings?.engine === 'piper') return /^([a-z]{2,3})_[A-Z]{2}-/.exec(settings.piper?.voice ?? '')?.[1];
   return 'en';
@@ -70,7 +71,7 @@ export const DEFAULT_PREVIEWS = {
 };
 
 const IN_BROWSER = new Set(['kokoro', 'phonon', 'supertonic', 'piper', 'kitten', 'system']);
-const PAID = new Set(['openai', 'gemini', 'openrouter']);
+const PAID = new Set(['openai', 'gemini', 'googlecloud', 'openrouter']);
 
 /** A sample recording's address that may be played: https only. */
 export function safeSampleUrl(url) {
@@ -97,7 +98,7 @@ export function previewTier(settings, { sampleUrl } = {}) {
  * on `today` (`costs`: its "cost" table), or null when Tellry has no rate for it:
  * - 0 for a free preview (previewTier; `sampleUrl` as there): nothing is made, or it's on this
  *   computer. An ElevenLabs sample recording is played as it is.
- * - A provider that bills the text (per1kCharacters: ElevenLabs): PREVIEW_TEXT's exact characters
+ * - A provider that bills the text (per1kCharacters): the chosen sample's exact characters
  *   at that rate.
  * - One that bills the audio (perMinute only: OpenAI, Gemini): about PREVIEW_SECONDS of it.
  * - null otherwise: OpenRouter and models without a price, and a local server (cost unknown).
@@ -108,7 +109,7 @@ export function previewEstimate(settings, costs, today = new Date(), { sampleUrl
   if (tier !== 'paid') return null;
   const engine = settings?.engine;
   const { price } = priceEntryInForce(costs?.[engine]?.[settings?.[engine]?.model], today);
-  if (price?.per1kCharacters > 0) return (PREVIEW_TEXT.length / 1000) * price.per1kCharacters;
+  if (price?.per1kCharacters > 0) return (Array.from(previewText(settings)).length / 1000) * price.per1kCharacters;
   if (price?.perMinute > 0) return price.perMinute * (PREVIEW_SECONDS / 60);
   return null;
 }

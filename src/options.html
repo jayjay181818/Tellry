@@ -127,6 +127,21 @@
             <label class="field"><span>Voice</span><select data-key="elevenlabs.voiceId" id="elevenlabs-voices"></select></label>
           </div>
 
+          <div class="engine" data-engine="googlecloud">
+            <div class="field"><label for="googlecloud-key">Cloud Text-to-Speech API key</label>
+              <div class="secret"><input id="googlecloud-key" type="password" data-key="googlecloud.apiKey" placeholder="Enter a restricted Cloud TTS key" autocomplete="off" spellcheck="false"></div></div>
+            <p class="note">With a key, Tellry asks Google Cloud for the voice list. Google receives the text you play, including previews, and may charge for speech. <a href="https://cloud.google.com/text-to-speech/pricing" target="_blank" rel="noopener">Check pricing</a></p>
+            <div class="gc-discovery">
+              <button class="secondary" type="button" id="gc-refresh">Refresh voices</button>
+              <span id="gc-source" class="note" role="status" aria-live="polite"></span>
+            </div>
+            <label class="field"><span>Language and region</span><select id="gc-language"></select></label>
+            <div class="gc-pair">
+              <label class="field"><span>Model</span><select data-key="googlecloud.model" id="googlecloud-models"></select></label>
+              <label class="field"><span>Voice</span><select data-key="googlecloud.voice" id="googlecloud-voices"></select></label>
+            </div>
+            <p class="note" id="gc-catalog"></p>
+          </div>
           <div class="engine" data-engine="gemini">
             <p class="note">Google says you must be 18 or over to use the Gemini API. See <a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noopener">Google's terms</a>.</p>
             <div class="field"><label for="gemini-key">API key</label>
@@ -695,7 +710,7 @@
           <!-- Reset: deletes the saved keys and the passphrase, only with the box ticked. -->
           <div class="key-panel key-reset" id="key-reset" role="group" aria-labelledby="key-reset-title" hidden>
             <p class="key-panel-title" id="key-reset-title">Reset your keys</p>
-            <p class="note" id="key-reset-passphrase">Without the passphrase, the saved keys can't be decrypted. Resetting deletes the passphrase and every API key Tellry has saved: OpenAI, ElevenLabs, Google Gemini, OpenRouter and your local servers. Keys you enter afterwards are kept with Remember until you choose otherwise. This can't be undone.</p>
+            <p class="note" id="key-reset-passphrase">Without the passphrase, the saved keys can't be decrypted. Resetting deletes the passphrase and every API key Tellry has saved: OpenAI, ElevenLabs, Google Gemini, Google Cloud TTS, OpenRouter and your local servers. Keys you enter afterwards are kept with Remember until you choose otherwise. This can't be undone.</p>
             <p class="note" id="key-reset-remember" hidden>This permanently deletes all API keys saved by Tellry in this browser profile, including server keys. Your other settings will stay the same. You’ll need to enter your keys again.</p>
             <label class="consent"><input type="checkbox" id="key-reset-consent"><span>Delete my saved API keys<span id="key-reset-and-passphrase"> and passphrase</span></span></label>
             <div class="button-row">

@@ -85,7 +85,7 @@ One record per clip synthesized, made in the offscreen document at the `synthesi
   - measured, for a Realtime session that dropped after sending audio (`billedMs` on the error);
   - estimated from the characters (15 a second), for an answer that stopped partway after it had
     started (`responseStarted` on the error), since the provider made the whole clip. That try's
-    characters also count as `lostChars`, for a provider that bills the text sent (ElevenLabs).
+    characters also count as `lostChars`, for a provider that bills the text sent (ElevenLabs or Google Cloud TTS).
 - A system voice sentence is counted when it starts, by the service worker, with no length (Chrome
   doesn't report one).
 - A voice preview a voice makes (not a sample recording, and not one made before and kept) is
@@ -193,7 +193,7 @@ later never reprices what was counted.
 A price is read with `priceEntryInForce` (`cost.js`, shared with the model picker) and used as
 written:
 
-- with `per1kCharacters` (ElevenLabs, which bills the text sent, not the audio): the characters
+- with `per1kCharacters` (ElevenLabs and Google Cloud TTS, which bill for text): the characters
   billed, `chars` if the clip was made plus `lostChars`, at that rate. The count is exact, so this
   isn't marked as an estimate (the price's `estimated` flag is about its approximate `perMinute`).
   An ElevenLabs model without a price (the retired `eleven_turbo_v2_5`) is unpriced.
@@ -205,7 +205,7 @@ A clip given up on with nothing billed costs nothing.
 | `costClass(engine, model, prices, at)` | Voices | Counted as |
 |---|---|---|
 | `'free'` | Kokoro, Phonon, Supertonic, Piper, Kitten, system voices | nothing |
-| `'priced'` | OpenAI, Gemini and ElevenLabs models with a price in `models.json` | `micros` (and `estimatedPriceMs` when a per-minute price is marked `estimated`) |
+| `'priced'` | OpenAI, Gemini, Google Cloud TTS and ElevenLabs models with a price in `models.json` | `micros` (and `estimatedPriceMs` when a per-minute price is marked `estimated`) |
 | `'unpriced'` | OpenRouter, a cloud model without a price | `unpricedMs`: never $0 |
 | `'unpriced'` | a local server: anyone's server, free or not | `unpricedMs`, listed apart as `servers` |
 
@@ -298,7 +298,7 @@ The one list of what may leave this computer. Preferences travel flat, as
 |---|---|---|---|
 | `rate` | number 0.5–3, to a tenth | yes | yes |
 | `skipIncompleteLast`, `autoScroll`, `autoTurnPages`, `earlyPageTurn` | boolean | yes | yes |
-| `openai.model`, `openai.voice`, `elevenlabs.model`, `elevenlabs.voiceId`, `gemini.model`, `gemini.voice`, `openrouter.model`, `openrouter.voice`, `kokoro.voice`, `phonon.voice`, `supertonic.voice`, `piper.voice`, `kitten.voice` | one line, 1–200 characters | yes | yes |
+| `openai.model`, `openai.voice`, `elevenlabs.model`, `elevenlabs.voiceId`, `gemini.model`, `gemini.voice`, `googlecloud.model`, `googlecloud.voice`, `openrouter.model`, `openrouter.voice`, `kokoro.voice`, `phonon.voice`, `supertonic.voice`, `piper.voice`, `kitten.voice` | one line, 1–200 characters | yes | yes |
 | `openai.instructions`, `openrouter.instructions` | text up to 4,096 characters | yes | yes, subject to the sync quota |
 | `supertonic.language` | one of `SUPERTONIC_LANGUAGES` | yes | yes |
 | `kitten.model` | `nano-0.8`, `kitten-2-nano` or `kitten-2-mini` | yes | yes |
