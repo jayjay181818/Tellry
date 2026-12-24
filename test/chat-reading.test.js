@@ -868,3 +868,142 @@ test('keys changed while a sentence waited: it is asked for again, or when Play 
     page.dom.window.close();
   }
 });
+
+// --- The view, when the voice turns out to be behind the sentence it went to --------------------
+
+const THIRD = 'The train continues through the hills.';
+const FOURTH = 'The station is just beyond the trees.';
+
+// Reading the clip that holds THIRD and FOURTH, which are 500px apart on a page that scrolls, so the
+// view can't hold both. `places`: where some text is instead ({ words: [top, height] }).
+async function readFarApart(t, settings = {}, places = {}) {
+  const page = chatPage(SITES.claude, {
+    rows: SITES.claude.row('1', `<p>${[FIRST, LAST, THIRD, FOURTH].join(' ')}</p>`),
+    settings: { ...OPENAI, autoScroll: true, ...settings },
+  });
+  const { window } = page;
+  t.after(() => {
+    page.control('stop');
+    window.close();
+  });
+  const lineOf = (range) => {
+    const { startContainer: { data = '' }, startOffset } = range;
+    const from = (sentence) => data.includes(sentence) && startOffset >= data.indexOf(sentence);
+    return places[range.toString()] ?? (from(FOURTH) ? [900, 20] : from(THIRD) ? [400, 20] : [150, 20]);
+  };
+  const scrolls = [];
+  Object.defineProperty(window, 'scrollY', { get: () => scrolls.at(-1) ?? 0 });
+  Object.defineProperty(window.document.documentElement, 'scrollHeight', { value: 4000 });
+  window.scrollTo = ({ top }) => scrolls.push(top);
+  window.Range.prototype.getBoundingClientRect = function () {
+    const [y, height] = lineOf(this);
+    const top = y - window.scrollY;
+    return { top, bottom: top + height, left: 10, right: 300, width: 290, height };
+  };
+  window.Range.prototype.getClientRects = function () { return [this.getBoundingClientRect()]; };
+  page.control('toggle');
+  for (const count of [1, 2]) {
+    await until(() => page.spoken().length === count, `clip ${count}`);
+    page.event({ event: 'ended', seq: page.spoken()[count - 1].seq });
+  }
+  await until(() => page.spoken().length === 3, 'the clip of two sentences');
+  const { seq, text } = page.spoken()[2];
+  assert.equal(text, `${THIRD} ${FOURTH}`);
+  page.event({ event: 'started', seq });
+  return {
+    ...page, scrolls,
+    progress: (time, duration = 10) => page.event({ event: 'progress', seq, time, duration }),
+    // FOURTH starts at `starts` seconds.
+    words: (starts, source = 'estimate') => page.event({
+      event: 'words', seq, source,
+      words: timingsFor(text).words.map((word) => ({ ...word, time: (word.time * starts) / 3, endTime: (word.endTime * starts) / 3 })),
+    }),
+    reported: () => page.messages.filter((m) => m.type === 'reader-state').at(-1),
+  };
+}
+
+for (const source of ['estimate', 'provider']) {
+  test(`word timings (${source}) that come late and put the voice just behind move the marks back, and the page waits for it`, async (t) => {
+    const page = await readFarApart(t);
+    page.progress(6.1); // by its share of the text, the voice is in FOURTH
+    assert.equal(page.shown('sentence'), FOURTH);
+    assert.deepEqual(page.scrolls, [644], 'the page follows it there');
+    const ahead = page.reported();
+
+    page.words(7.2, source);
+    assert.equal(page.shown('sentence'), THIRD);
+    assert.equal(page.shown('word'), 'hills');
+    assert.notDeepEqual(page.reported(), ahead, 'the popup hears where the voice is');
+    assert.deepEqual(page.scrolls, [644], 'the page stays');
+
+    page.progress(7.3);
+    assert.equal(page.shown('sentence'), FOURTH);
+    assert.deepEqual(page.scrolls, [644], 'and is there already');
+  });
+}
+
+test('the page waits through the words of a sentence too tall for the view, too', async (t) => {
+  const page = await readFarApart(t, {}, { [THIRD]: [0, 720], the: [680, 20], hills: [700, 20] });
+  page.progress(6.1);
+  const there = [...page.scrolls];
+  page.words(8);
+  assert.equal(page.shown('word'), 'the');
+  page.progress(7);
+  assert.equal(page.shown('word'), 'hills');
+  assert.deepEqual(page.scrolls, there);
+});
+
+test('a clip that turns out longer moves the marks back, and the page only when the voice is far behind', async (t) => {
+  // By the end of THIRD, 51% of the clip has played.
+  for (const [duration, rate, scrolls, what] of [
+    [12.5, 1, [644], 'half a second behind: it waits'],
+    [28, 1, [644, 144], 'eight seconds behind: it goes back'],
+    [28, 2, [644], 'four seconds at twice the speed: it waits'],
+  ]) {
+    const page = await readFarApart(t, { highlightWords: false, rate });
+    page.progress(6);
+    assert.equal(page.shown('sentence'), FOURTH);
+    page.progress(6.1, duration);
+    assert.equal(page.shown('sentence'), THIRD, what);
+    assert.deepEqual(page.scrolls, scrolls, what);
+  }
+});
+
+test('once the page has gone back to a voice far behind, it follows its words again', async (t) => {
+  const page = await readFarApart(t, {}, { [THIRD]: [0, 1500], through: [300, 20], hills: [1200, 20], [FOURTH]: [2000, 20] });
+  page.progress(6.1);
+  page.words(14.4);
+  assert.equal(page.shown('word'), 'continues');
+  const back = page.scrolls.length;
+  page.progress(12.1);
+  assert.equal(page.shown('word'), 'hills');
+  assert.equal(page.scrolls.length, back + 1);
+});
+
+test('choosing an earlier sentence takes the page back to it, and then through its words', async (t) => {
+  const page = await readFarApart(t, {}, { [THIRD]: [0, 1500], hills: [1200, 20], [FOURTH]: [2000, 20] });
+  page.progress(6.1);
+  assert.equal(page.shown('sentence'), FOURTH);
+  const ahead = page.scrolls.at(-1);
+  page.control('seek-sentence', { sentenceIndex: 2 });
+  await until(() => page.spoken().length === 4, 'the clip asked for');
+  assert.equal(page.shown('sentence'), THIRD);
+  const back = page.scrolls.at(-1);
+  assert.ok(back < ahead, 'up to the sentence');
+
+  const { seq, text } = page.spoken()[3];
+  page.event({ event: 'started', seq });
+  page.event({ event: 'words', seq, ...timingsFor(text) });
+  page.event({ event: 'progress', seq, time: 2.6, duration: 3 });
+  assert.equal(page.shown('word'), 'hills');
+  assert.ok(page.scrolls.at(-1) > back, 'down to the word');
+});
+
+test('with the view not following, the marks still go where the voice is', async (t) => {
+  const page = await readFarApart(t, { autoScroll: false });
+  page.progress(6.1);
+  assert.equal(page.shown('sentence'), FOURTH);
+  page.words(7.2);
+  assert.equal(page.shown('sentence'), THIRD);
+  assert.deepEqual(page.scrolls, []);
+});
