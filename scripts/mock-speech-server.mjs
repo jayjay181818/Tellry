@@ -98,11 +98,14 @@ export function startMockServer({ port = 0, delay = 0, key = '', voices = true, 
         if (failWith === true) return json(500, { detail: 'Internal Server Error' });
         if (failWith) return json(failWith, { detail: `Failing on purpose with ${failWith}` });
         if (hold?.(entry.input)) return;
-        setTimeout(() => {
+        if (res.destroyed) return;
+        const reply = setTimeout(() => {
           if (res.destroyed) return;
           res.writeHead(200, { ...headers, 'content-type': 'audio/wav' });
           res.end(audio);
         }, delay);
+        // A cancelled request has no one to answer. Its delay must not keep the test process alive.
+        res.once('close', () => clearTimeout(reply));
       });
       return;
     }
