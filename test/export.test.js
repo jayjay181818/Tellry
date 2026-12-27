@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { Mp3Encoder } from '@breezystack/lamejs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { quoteExport, checkQuote, contentId, quoteTerms, billedCharacters, CHARS_PER_MINUTE, MAX_EXPORT_CHARS } from '../src/export-quote.js';
@@ -520,6 +521,33 @@ test('the encoder makes clean MPEG Layer III frames from pieces of any length', 
   assert.ok(info.seconds >= seconds && info.seconds < seconds + 0.2, `${info.seconds} s for ${seconds} s of samples`);
   assert.throws(() => encoder.flush(), /finished/);
   assert.equal(mp3Frames(new Uint8Array([1, 2, 3, 4])), null);
+});
+
+test('split clips match LAME fed independent PCM frames, including the final short frame', () => {
+  const samples = tone(0.43);
+  samples.set([NaN, Infinity, -Infinity, -2, 2, -0.5, 0.5], 1150);
+  const pcm = Int16Array.from(samples, x => {
+    if (!Number.isFinite(x)) return 0;
+    return x < 0 ? Math.max(x, -1) * 32768 : Math.min(x, 1) * 32767;
+  });
+  const reference = new Mp3Encoder(1, EXPORT_SAMPLE_RATE, 64);
+  const expected = [];
+  for (let i = 0; i < pcm.length; i += 1152) {
+    expected.push(Uint8Array.from(reference.encodeBuffer(pcm.slice(i, i + 1152))));
+  }
+  expected.push(Uint8Array.from(reference.flush()));
+
+  const encoder = createMp3Encoder();
+  const actual = [];
+  let start = 0;
+  for (const end of [1151, 1151, 1152, 1153, 4608, samples.length]) {
+    const clip = samples.slice(start, end);
+    actual.push(encoder.encode(clip));
+    clip.fill(0); // The caller can reuse its samples as soon as encode returns.
+    start = end;
+  }
+  actual.push(encoder.flush());
+  assert.deepEqual(join(actual), join(expected));
 });
 
 test('stereo is mixed down to mono', () => {
