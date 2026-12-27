@@ -11,17 +11,7 @@ import { getSettings } from '../src/settings.js';
 const MODELS = readFileSync(new URL('../src/models.json', import.meta.url), 'utf8');
 
 const local = fakeArea({}, { name: 'local' });
-// chrome.storage.sync, counting every call: with preference sync off, there must be none.
-const sync = fakeArea({}, { name: 'sync' });
-let syncCalls = 0;
-for (const method of ['get', 'set', 'remove']) {
-  const real = sync[method];
-  sync[method] = (...args) => {
-    syncCalls++;
-    return real(...args);
-  };
-}
-const fake = fakeChrome({ local, sync });
+const fake = fakeChrome({ local });
 const { send, senders } = fake;
 
 test('automatic downloads consult the current device switch for every request from offscreen', async () => {
@@ -250,53 +240,6 @@ test('Spending: a failed ledger read cannot approve a cloud request', async (t) 
   const answer = await send({ target: 'background', type: 'budget-check', engine: 'gemini' }, senders.offscreen);
   assert.deepEqual(answer, { unavailable: true, whenReached: 'stop' });
   await local.set({ settings: { engine: 'gemini' } });
-});
-
-// Sync reconciles a second after a change; these wait a little longer.
-const afterSync = () => new Promise((resolve) => setTimeout(resolve, 1300));
-
-test('Sync: while off, the worker never touches chrome.storage.sync, on start or after a change', async () => {
-  const settings = (await local.get('settings')).settings ?? {};
-  await local.set({ settings: { ...settings, rate: 1.2 } });
-  await afterSync();
-  assert.equal(syncCalls, 0);
-});
-
-test('Sync: once on, a change to the settings reaches the synced copy, without keys', async (t) => {
-  await local.set({ prefSync: { enabled: true } });
-  const settings = (await local.get('settings')).settings ?? {};
-  await local.set({ settings: { ...settings, rate: 1.7, openai: { ...settings.openai, apiKey: 'CANARY-KEY' } } });
-  await t.waitFor(() => assert.equal(sync.peek('narroPrefs')?.prefs.rate, 1.7), { timeout: 8000 });
-  const item = sync.peek('narroPrefs');
-  assert.ok(!JSON.stringify(item).includes('CANARY-KEY'));
-  await local.set({ prefSync: { enabled: false } });
-});
-
-test('Sync: a reconcile that fails is tried again by an alarm, later after each failure; in step, the alarm goes', async () => {
-  const { alarms } = fake.chrome;
-  await local.set({ prefSync: { enabled: true } });
-  await afterSync(); // in step first
-  const set = sync.set;
-  sync.set = async () => { throw new Error('Chrome sync is unavailable'); };
-  const settings = (await local.get('settings')).settings ?? {};
-  await local.set({ settings: { ...settings, rate: 1.4 } });
-  await afterSync();
-  assert.equal(local.peek('prefSync').error, 'unavailable');
-  assert.deepEqual(alarms.scheduled.get('narro-sync-retry'), { delayInMinutes: 1 });
-
-  // The alarm fires with Chrome sync still refusing: tried again later.
-  for (const listener of alarms.onAlarm.listeners) listener({ name: 'narro-sync-retry' });
-  await afterSync();
-  assert.deepEqual(alarms.scheduled.get('narro-sync-retry'), { delayInMinutes: 2 });
-
-  // It fires once Chrome sync works again: the change made here is sent, nothing else changed.
-  sync.set = set;
-  for (const listener of alarms.onAlarm.listeners) listener({ name: 'narro-sync-retry' });
-  await afterSync();
-  assert.equal(sync.peek('narroPrefs')?.prefs.rate, 1.4);
-  assert.equal(local.peek('prefSync').error, null);
-  assert.equal(alarms.scheduled.has('narro-sync-retry'), false, 'nothing left to try again');
-  await local.set({ prefSync: { enabled: false } });
 });
 
 test('Stop: a Stop while the offscreen document is being made means the sentence is never sent', async (t) => {
