@@ -56,9 +56,14 @@ jobs:
       - name: Build and check the shipped extension
         run: npm run build
 
+  # The browser smokes, shared between four machines, two at a time on each.
   browser:
     runs-on: windows-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,4 +82,4 @@ jobs:
           key: japanese-dictionary-${{ runner.os }}-${{ hashFiles('scripts/build-japanese-dictionary.mjs', 'src/japanese-dictionary.js', 'src/mecab.js') }}
       - run: npm run build
       - name: Test in the Chrome for Testing version pinned by Puppeteer
-        run: npm run test:browser -- --install
+        run: npm run test:browser -- --install --jobs 2 --shard ${{ matrix.shard }}/${{ strategy.job-total }}

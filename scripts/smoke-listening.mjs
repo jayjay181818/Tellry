@@ -1,8 +1,7 @@
 // A synthetic book in Reader view. Only the local speech fixture is reachable.
 import assert from 'node:assert/strict';
-import { rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { launchWithExtension, openSettings, startServer, until } from './smoke-kit.mjs';
+import { launchWithExtension, openSettings, removeFolder, startServer, until } from './smoke-kit.mjs';
 import { libraryExtension, savedItems } from './smoke-library-data.mjs';
 
 const server = await startServer();
@@ -74,7 +73,12 @@ try {
   await panel.click('#sp-rewind');
   await panel.waitForFunction(i => Number(document.querySelector('.sp-sentence.is-active')?.dataset.sentence) < i, {}, saved.marks[0].index);
   await panel.waitForFunction(() => document.querySelector('#sp-times').textContent.includes('left in chapter'));
-  await panel.click('#sp-chapters');
+  // The line saying how much audio is ready can appear between aiming and clicking, and moves the
+  // button: a click that missed is made again.
+  await until(async () => {
+    await panel.click('#sp-chapters');
+    return panel.$eval('#sp-browse', dialog => dialog.open);
+  }, 'the chapters to open');
   await shown('#sp-matches .sp-result');
   assert.ok(await panel.evaluate(() => document.querySelector('#sp-matches').textContent.includes('The coastline')));
   await panel.click('#sp-matches .sp-result');
@@ -109,6 +113,6 @@ try {
 } finally {
   try { await instance?.close(); } finally {
     await server.close();
-    rmSync(extension, { recursive: true, force: true });
+    removeFolder(extension);
   }
 }

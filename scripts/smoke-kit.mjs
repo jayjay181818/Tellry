@@ -53,6 +53,9 @@ export async function until(check, what, { timeout = 15000, every = 50 } = {}) {
   }
 }
 
+/** Deletes a temporary folder. Windows refuses while Chrome's last processes still have files open there, so it's tried for up to 11 seconds. */
+export const removeFolder = (path) => rmSync(path, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+
 // Speech-like audio: bursts of tone ("words") between silences, as 16-bit mono WAV.
 export function speechLikeWav(rate = 24000) {
   const parts = [[0.15, 0], [0.35, 1], [0.1, 0], [0.4, 1], [0.1, 0], [0.35, 1], [0.45, 0], [0.4, 1], [0.1, 0], [0.5, 1], [0.2, 0]];
@@ -128,7 +131,7 @@ export async function launchWithExtension(dist, { hosts = ['http://127.0.0.1/*']
   return {
     browser, id, version: await browser.version(),
     close: async () => {
-      try { await browser.close(); } finally { if (!kept) rmSync(extension, { recursive: true, force: true }); }
+      try { await browser.close(); } finally { if (!kept) removeFolder(extension); }
     },
   };
 }

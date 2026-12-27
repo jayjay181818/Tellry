@@ -1,10 +1,10 @@
 // Restart a real edited M4B twice, between chapters and during finalisation.
 // Only the native picker, low space and the speech service are simulated.
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { copyExtension, launchWithExtension, openSettings, startServer, tabIdOf } from './smoke-kit.mjs';
+import { copyExtension, launchWithExtension, openSettings, removeFolder, startServer, tabIdOf } from './smoke-kit.mjs';
 import { startMockServer } from './mock-speech-server.mjs';
 
 const extension = copyExtension(process.argv[2] || 'dist');
@@ -159,5 +159,5 @@ try {
   await app?.close();
   await site.close();
   await voice.close();
-  for (const dir of [extension, userDataDir]) rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+  for (const dir of [extension, userDataDir]) removeFolder(dir);
 }

@@ -1,9 +1,9 @@
 // Real editor and encrypted IndexedDB, fresh Chrome profile, loopback speech only.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { copyExtension, launchWithExtension, openSettings, startServer, tabIdOf, until } from './smoke-kit.mjs';
+import { copyExtension, launchWithExtension, openSettings, removeFolder, startServer, tabIdOf, until } from './smoke-kit.mjs';
 
 const extension = copyExtension(process.argv[2] || 'dist');
 const userDataDir = mkdtempSync(join(tmpdir(), 'tellry-drafts-'));
@@ -181,5 +181,5 @@ try {
 } finally {
   await app?.close();
   await server.close();
-  for (const dir of [extension, userDataDir]) rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+  for (const dir of [extension, userDataDir]) removeFolder(dir);
 }
