@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { JSDOM } from 'jsdom';
+import { pageClock } from './helpers/page-clock.js';
 import { wordSpans } from '../src/word-timing.js';
 
 // The content script as it ships, on synthetic chat pages (no site is visited, no real chat): what it
@@ -173,23 +174,25 @@ test('Discord unread requires a divider and reads only messages after it', async
 });
 
 test('automatic reading waits for completion and never uses the cloud voice or repeats a redraw', async t => {
+  const advance = pageClock(t);
   const page = chatPage(SITES.chatgpt, { prefs: { auto: true } });
   t.after(() => page.window.close());
-  await wait(50);
+  await advance(50);
   page.$('ol').insertAdjacentHTML('beforeend', SITES.chatgpt.row('3', 'You asked.').replace('ChatGPT said:', 'You said:'));
-  await wait(170);
+  await advance(170);
   assert.match((await page.deliver({ type: 'control', action: 'latest' })).error, /No finished/);
   page.$('ol').insertAdjacentHTML('beforeend', SITES.chatgpt.row('4', '<p class="result-streaming">First draft</p>'));
-  await wait(1800);
+  await advance(1800);
   assert.equal(page.spoken().length, 0);
   page.$('.result-streaming').outerHTML = '<p>Finished answer.</p>';
-  await until(() => page.spoken().length, 'stable answer');
+  await advance(1850);
+  assert.equal(page.spoken().length, 1, 'stable answer');
   const clip = page.spoken()[0];
   assert.equal(clip.localChat, 'local');
   assert.equal(clip.text, 'Finished answer.');
   page.event({ event: 'ended', seq: clip.seq });
   page.$('ol').innerHTML = page.$('ol').innerHTML;
-  await wait(1850);
+  await advance(1850);
   assert.equal(page.spoken().length, 1);
 });
 
