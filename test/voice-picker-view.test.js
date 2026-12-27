@@ -101,7 +101,8 @@ test('Picker: search and filters narrow the list; a filter that narrows nothing 
   assert.deepEqual([...new Set($$('.vp-group').map((g) => g.textContent))], ['OpenAI']);
 });
 
-test('Picker: choosing a free voice previews it after a pause; a paid voice waits for Preview', async () => {
+test('Picker: choosing a free voice previews it after a pause; a paid voice waits for Preview', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const { calls, radio, $ } = mount();
   radio('Bella').click();
   assert.equal(calls.chosen.at(-1).name, 'Bella');
@@ -112,33 +113,38 @@ test('Picker: choosing a free voice previews it after a pause; a paid voice wait
   yuki.radio('Yuki').click();
   assert.equal(yuki.$('.vp-chosen').textContent, 'Chosen: Yuki (Kitten TTS 2 Mini)');
   assert.deepEqual([...new Set(yuki.$$('.vp-group').map((g) => g.textContent))], ['Kitten TTS 2 Mini']);
-  await wait(800);
+  t.mock.timers.tick(800);
   assert.deepEqual(calls.previews, [['Bella', 'auto']]);
 
   radio('marin').click();
-  await wait(800);
+  t.mock.timers.tick(800);
   assert.deepEqual(calls.previews, [['Bella', 'auto']], 'no paid preview by itself');
   assert.match($('.vp-chosen').textContent, /paid: press Preview to hear it$/);
   assert.equal($('.vp-hint span').textContent, 'Free voices preview when you stop on them. Paid voices and servers of unknown cost wait for you to press Preview.');
 });
 
-test('Picker: arrowing through voices quickly previews none of those passed', async () => {
+test('Picker: arrowing through voices quickly previews none of those passed', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const { calls, radio } = mount();
   radio('Bella').click();
-  await wait(100);
+  t.mock.timers.tick(100);
+  assert.deepEqual(calls.previews, [], 'still moving through the list');
   radio('Nicole').click();
-  await wait(800);
+  t.mock.timers.tick(600);
+  assert.deepEqual(calls.previews, [], 'the first pause was cancelled');
+  t.mock.timers.tick(200);
   assert.deepEqual(calls.previews, [['Nicole', 'auto']]);
 });
 
-test('Picker: with paid previews turned on, they play by themselves too; all off, none do', async () => {
+test('Picker: with paid previews turned on, they play by themselves too; all off, none do', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const on = mount({ picker: { prefs: { autoFree: true, autoPaid: true, autoUnknown: false } } });
   on.radio('marin').click();
-  await wait(800);
+  t.mock.timers.tick(800);
   assert.deepEqual(on.calls.previews, [['marin', 'auto']]);
   const off = mount({ picker: { prefs: { autoFree: false, autoPaid: true, autoUnknown: true } } });
   off.radio('Bella').click();
-  await wait(800);
+  t.mock.timers.tick(800);
   assert.deepEqual(off.calls.previews, []);
   assert.equal(off.$('.vp-hint span').textContent, 'Voices preview only when you press Preview.');
 });
