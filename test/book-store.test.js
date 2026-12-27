@@ -43,6 +43,10 @@ test('expiry deletes only abandoned builds and books past seven days, never one 
 
   const finished = await store.create();
   await write(finished.folder, 'Done.m4b', 'audio');
+  // The file gets its real timestamp on close, possibly after the profile clock
+  // stopped. Make its expiry strictly earlier than the busy book's next check.
+  const file = await (await finished.folder.getFileHandle('Done.m4b')).getFile();
+  p.clock.at = file.lastModified + 1;
   await finished.close(true);
   const abandoned = await p.root.items.get(BOOKS_DIR).getDirectoryHandle('crashed', { create: true });
   await abandoned.getFileHandle('Half.zip', { create: true });
@@ -51,7 +55,7 @@ test('expiry deletes only abandoned builds and books past seven days, never one 
 
   const next = await p.page().expire();
   assert.deepEqual(p.kept(), ['book-1', 'book-2']);
-  assert.ok(next > p.clock.at && next <= p.clock.at + BOOK_TTL);
+  assert.equal(next, file.lastModified + BOOK_TTL);
 
   p.clock.at = next + 1;
   assert.deepEqual(await store.list(), [], 'an expired book is not offered while it waits for deletion');
