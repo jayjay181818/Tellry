@@ -14,12 +14,12 @@
 //   node build.mjs && node scripts/smoke-reader-pdf.mjs [dist]
 // CHROME_FOR_TESTING names the browser (see smoke-kit.mjs).
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makePdf } from '../test/pdf-fixture.js';
-import { launchWithExtension, openSettings, startServer, tabIdOf, until, wait, whenShown, loadedAt } from './smoke-kit.mjs';
+import { launchWithExtension, openSettings, startServer, tabIdOf, until, wait, whenShown, loadedAt, removeFolder } from './smoke-kit.mjs';
 
 // Each PDF opens with its own words, so each reading asks the speech server afresh (Tellry keeps
 // clips it has spoken, and would play a repeated one from there).
@@ -301,12 +301,13 @@ try {
   assert.equal(await elsewhere.evaluate(() => document.querySelector('#pdf-allow').textContent), 'Allow access to localhost');
   assert.equal((await view(elsewhere)).loading, false);
   console.log('A PDF on a site Tellry has no access to offers', JSON.stringify(await elsewhere.evaluate(() => document.querySelector('#pdf-access-text').textContent)));
-  // Chrome asks the person; headless Chrome can't, and says no. That's said, with the way round it.
+  // Chrome asks the person; an older headless Chrome can't, and says no at once. That's said, with the
+  // way round it. A current one leaves its question open, so waiting longer only takes longer.
   await elsewhere.click('#pdf-allow');
   const refused = await until(async () => {
     const text = await status(elsewhere);
     return /wasn't given access to localhost/.test(text) && text;
-  }, 'the refusal to be said', { timeout: 15000 }).catch(() => null);
+  }, 'the refusal to be said', { timeout: 3000 }).catch(() => null);
   console.log('Allow access, refused:', refused ? JSON.stringify(refused) : '(Chrome showed its question; not answered here)');
   await elsewhere.close();
 
@@ -390,5 +391,5 @@ try {
 } finally {
   await chrome.close();
   await server.close();
-  rmSync(scratch, { recursive: true, force: true });
+  removeFolder(scratch);
 }

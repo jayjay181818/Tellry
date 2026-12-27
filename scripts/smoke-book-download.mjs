@@ -2,11 +2,11 @@
 // once with a picker that refuses. The rest is real: private storage, encoders and file downloads.
 //   node build.mjs && node scripts/smoke-book-download.mjs [dist]
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { crc32 } from 'node:zlib';
-import { copyExtension, launchWithExtension, openSettings, startServer, tabIdOf, until } from './smoke-kit.mjs';
+import { copyExtension, launchWithExtension, openSettings, removeFolder, startServer, tabIdOf, until } from './smoke-kit.mjs';
 import { startMockServer } from './mock-speech-server.mjs';
 import { openZip } from '../src/zip-reader.js';
 
@@ -113,7 +113,8 @@ try {
   assert.deepEqual(await ready(), []);
   const before = spoken().length;
   await choose('#book-batch');
-  assert.match(await text('#export-facts'), /[1-3] clips? remaining.*[1-3] clips? reusable/);
+  // The clips already made are counted after the chapters are shown.
+  await until(async () => /[1-3] clips? remaining.*[1-3] clips? reusable/.test(await text('#export-facts')), 'the clips already made to be counted');
   if (!await hidden('#book-retry-row')) await click('#book-retry');
   await agreeAndStart();
   assert.match(await finish(), /^Finished\. River walks\.zip is ready with 2 chapters\. Press Save audiobook/);
@@ -169,5 +170,5 @@ try {
   await app?.close();
   await site.close();
   await voice.close();
-  for (const dir of [extension, userDataDir, downloads]) rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+  for (const dir of [extension, userDataDir, downloads]) removeFolder(dir);
 }
