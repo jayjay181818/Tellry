@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { withClock } from './helpers/with-clock.js';
 import {
   wordSpans, estimateWordTimings, alignWordTimings, speechSpan, wordAt, ttsWordSpan, voiceReportsWords, locateInChunk, wordInChunk, textLang,
 } from '../src/word-timing.js';
@@ -197,9 +198,9 @@ test('ElevenLabs: a request that may have been billed is never sent again by its
   }
 });
 
-test('ElevenLabs: a request turned away unmade is tried again; an error it explains is not', async () => {
+test('ElevenLabs: a request turned away unmade is tried again; an error it explains is not', async (t) => {
   let calls = fakeFetch((_url, n) => (n === 1 ? new Response('{"detail":{"message":"Too many concurrent requests"}}', { status: 429, headers: { 'retry-after': '1' } }) : timestamped('Hi.')));
-  const blob = await synthesize(elevenlabs, 'Hi.', { alignment: true });
+  const blob = await withClock(t, () => synthesize(elevenlabs, 'Hi.', { alignment: true }));
   assert.equal(calls.length, 2, 'a rate limit means nothing was made');
   assert.equal(clipAlignment(blob), 'provider');
 
