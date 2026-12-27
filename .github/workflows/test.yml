@@ -48,6 +48,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
+      # The Japanese dictionary takes most of a build and hardly ever changes. The key covers all it is
+      # made from, and the build checks a kept copy against its pinned hashes or makes it again. The
+      # Linux build above, and every release, still make it from scratch.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/narro-japanese/built
+          key: japanese-dictionary-${{ runner.os }}-${{ hashFiles('scripts/build-japanese-dictionary.mjs', 'src/japanese-dictionary.js', 'src/mecab.js') }}
       - run: npm run build
       - name: Test in the Chrome for Testing version pinned by Puppeteer
         run: npm run test:browser -- --install
