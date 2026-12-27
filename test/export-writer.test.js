@@ -3,6 +3,7 @@
 // runner (export-runner.js) with what an export leaves unfinished, and single-attempt requests.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { withClock } from './helpers/with-clock.js';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { exportAudio, BLOCK_PAUSE } from '../src/audio-export.js';
@@ -411,7 +412,7 @@ test('a refusal or failure before any clip reports no partial and leaves nothing
 
 // --- Single attempt, and the check in the background ------------------------------------------
 
-test('an export asks a voice service once (singleAttempt): no retry goes round the check before the clip', async () => {
+test('an export asks a voice service once (singleAttempt): no retry goes round the check before the clip', async (t) => {
   const settingsFor = (engine, fields) => ({ ...structuredClone(DEFAULT_SETTINGS), engine, [engine]: { ...DEFAULT_SETTINGS[engine], ...fields } });
   const cases = {
     openai: settingsFor('openai', { apiKey: 'sk-test', model: 'gpt-4o-mini-tts' }),
@@ -438,7 +439,7 @@ test('an export asks a voice service once (singleAttempt): no retry goes round t
     // Ordinary playback still retries.
     calls = 0;
     globalThis.fetch = async () => { calls++; return new Response('', { status: 503 }); };
-    await assert.rejects(synthesize(cases.openai, 'Hello.', { signal: AbortSignal.timeout(20_000) }));
+    await assert.rejects(withClock(t, () => synthesize(cases.openai, 'Hello.', { signal: AbortSignal.timeout(20_000) })), { status: 503 });
     assert.equal(calls, 3);
   } finally {
     globalThis.fetch = realFetch;

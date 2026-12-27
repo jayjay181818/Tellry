@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { withClock } from './helpers/with-clock.js';
 import { synthesize, cacheKey, googleLimit, serverMessage, hideKey } from '../src/engines.js';
 import { failureReason } from '../src/fallback.js';
 
@@ -71,23 +72,6 @@ const stallMidBody = (_url, init) => new Response(new ReadableStream({
     init.signal.addEventListener('abort', () => controller.error(new DOMException('The operation was aborted.', 'AbortError')));
   },
 }), { status: 200 });
-
-// Runs `promise` to completion with mocked timers, moving the clock forward a second at a time.
-async function withClock(t, start) {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
-  let settled = false;
-  const promise = start().finally(() => { settled = true; });
-  promise.catch(() => {});
-  try {
-    for (let i = 0; i < 1000 && !settled; i++) {
-      await new Promise((resolve) => setImmediate(resolve));
-      t.mock.timers.tick(1000);
-    }
-    return await promise;
-  } finally {
-    t.mock.timers.reset();
-  }
-}
 
 test('Cloud requests: a request that never responds is retried, then fails instead of waiting forever', async (t) => {
   const calls = fakeFetch(stall);
