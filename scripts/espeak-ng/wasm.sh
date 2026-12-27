@@ -9,7 +9,7 @@ tar xf /in/espeak-ng.tar
 cd espeak-ng
 ./autogen.sh
 emconfigure ./configure --prefix=/usr --without-async --without-mbrola --without-sonic --with-extdict-ru --with-extdict-cmn --with-extdict-yue
-emmake make src/libespeak-ng.la
+emmake make -j"$(nproc)" src/libespeak-ng.la
 rm -rf espeak-ng-data
 tar xf /data/espeak-ng-data.tar
 cd emscripten
