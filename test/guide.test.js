@@ -80,7 +80,7 @@ const count = buildSite(out);
 const listing = new Map();
 const inFolder = (folder) => { if (!listing.has(folder)) listing.set(folder, existsSync(join(out, folder)) ? readdirSync(join(out, folder)) : []); return listing.get(folder); };
 const published = (path) => path.split('/').every((name, i, all) => inFolder(all.slice(0, i).join('/')).includes(name));
-const pages = ['index.html', 'privacy.html', ...inFolder('guide').filter((f) => f.endsWith('.html')).map((f) => `guide/${f}`)];
+const pages = ['index.html', 'privacy.html', 'goodbye.html', ...inFolder('guide').filter((f) => f.endsWith('.html')).map((f) => `guide/${f}`)];
 const documents = new Map(pages.map((path) => [path, new JSDOM(readFileSync(join(out, path), 'utf8')).window.document]));
 
 test('A guide with a broken link, picture or list of pages isn’t built', () => {

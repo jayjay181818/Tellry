@@ -99,13 +99,22 @@
       <p>From version 3.6.0, Tellry encrypts listening history, Library details and progress, offline document copies and the queue with a separate key held in this Chrome profile. This cannot protect against full access to the profile. An interrupted upgrade can leave earlier records in their original form until Tellry retries. Clear listening history under <strong>Settings → Reading</strong> to remove all recent positions without deleting saved Library items. You can remove recent positions separately from Continue listening in Library. Once 200 positions are saved, a new entry replaces the oldest. Uninstalling Tellry clears its local extension storage. Files you saved separately and copies in Chrome sync can remain.</p>
       <p>The use of information received from Google APIs will adhere to the <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use/">Chrome Web Store User Data Policy, including the Limited Use requirements</a>.</p>
 
+      <h2 id="uninstall">When you remove Tellry</h2>
+      <p>In versions after 4.10.1, Chrome opens <a href="goodbye.html">a page on this website</a> after you remove Tellry. The page asks why. You don&rsquo;t have to answer, and you can close it at once.</p>
+      <p>Tellry gives Chrome the page&rsquo;s address when it&rsquo;s installed or updated, and sends nothing when it&rsquo;s removed. The address ends with a # and Tellry&rsquo;s version number, such as #4.11.0. It&rsquo;s the same for everyone with that version, and holds nothing about you, your settings or what you read. Browsers don&rsquo;t send the part after the # to a website.</p>
+      <p>The page loads nothing from other sites, sets no cookies, has no analytics and doesn&rsquo;t record which reasons you open. Nothing is sent unless you send it yourself, in one of two ways. The reason you chose and the version number may already be filled in there. You can change or clear them first.</p>
+      <ul>
+        <li><strong>Anonymously</strong>, in a Google Form. It doesn&rsquo;t ask for your name, email address or a sign-in. The developer sees your answers and when you sent them, but not who you are, even if you&rsquo;re signed in to Google. They&rsquo;re kept in the developer&rsquo;s Google account and used only to improve Tellry. Google runs the form and receives your IP address. <a href="https://policies.google.com/privacy">Google&rsquo;s privacy policy</a> applies.</li>
+        <li><strong>On GitHub.</strong> What you post there is public and shows your GitHub username.</li>
+      </ul>
+
       <h2 id="store">Chrome Web Store statistics</h2>
       <p>Google runs Google Analytics 4 on the Chrome Web Store listing. The developer receives aggregate reports about visits, engagement with the listing, referral sources and completed installs. Google may withhold results for small groups.</p>
       <p>Links to the store can include three shared labels (UTM parameters) for the source, medium and campaign. For example, a link from the README identifies GitHub as the source. These labels are the same for everyone using that link. For an untagged link, remove the question mark and everything after it.</p>
       <p>Neither this site nor the extension runs Google Analytics. Tellry sends no reading or browsing history, text, documents, speech requests, listening activity, voice choices, API keys or other extension usage to these reports. Your <a href="#usage">usage counts and cost estimates</a> are separate from store statistics. <a href="https://developer.chrome.com/docs/webstore/google-analytics">Google explains how the store measures visits and installs</a>.</p>
 
       <h2>This website</h2>
-      <p>This site uses Google Fonts and loads a GitHub star button from jsDelivr. Those services and GitHub can receive your IP address when your browser loads these resources. The site has no analytics of its own.</p>
+      <p>Except for <a href="#uninstall">the page about removing Tellry</a>, this site uses Google Fonts. The home page also loads a GitHub star button from jsDelivr. Those services and GitHub can receive your IP address when your browser loads these resources. GitHub hosts this website and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">logs visitors&rsquo; IP addresses for security</a>. The site has no analytics of its own.</p>
 
       <h2>Contact and changes</h2>
       <p>For questions or privacy requests, open an issue at <a href="https://github.com/jayjay181818/Tellry/issues">github.com/jayjay181818/Tellry/issues</a>. If this policy changes, the updated version will be published at this URL with a new effective date.</p>

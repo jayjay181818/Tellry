@@ -226,6 +226,7 @@ to keep Tellry loaded: it only works while developer mode is on.
   any version you put off with **Not now**. Turn it off with **Tell me when a new version is out** in
   **Shortcuts & help**, and nothing is asked unless you press **Check now**. A copy installed from a
   store updates itself and never asks.
+- **Removing Tellry.** In versions after 4.10.1, Chrome then opens [a short page](https://jayjay181818.github.io/Tellry/goodbye.html) that asks why. You don't have to answer. You can use a Google Form that needs no account and doesn't ask who you are, or post on GitHub. Nothing is sent unless you send it. The page's address holds Tellry's version number and nothing about you or what you read. The page loads nothing from other sites and has no analytics. GitHub hosts it and sees your IP address, as any website does.
 - **The extension has no analytics or tracking.** Tellry has no accounts or speech servers of its own. It does not sell data or use it for advertising.
 - The Chrome Web Store gives the developer aggregate statistics on listing visits, referrals and installs. Store links use shared labels, such as `github`, to show where visitors came from. These reports do not include what you read or how you use the extension. See the [privacy policy](https://jayjay181818.github.io/Tellry/privacy.html#store).
 
