@@ -16,6 +16,9 @@ const COPIED = [
   ['docs/social-preview.png', 'social-preview.png'],
   ['docs/demo.mp4', 'demo.mp4'],
   ['docs/demo-poster.jpg', 'demo-poster.jpg'],
+  // The headings of goodbye.html, which loads nothing from other sites. The licence goes with the font.
+  ['src/fonts/Geist-SemiBold.woff2', 'Geist-SemiBold.woff2'],
+  ['src/fonts/Geist-OFL.txt', 'Geist-OFL.txt'],
 ];
 
 /** Builds the whole website into `out`, replacing what's there. Returns how many pages the guide has. */

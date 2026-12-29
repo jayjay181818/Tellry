@@ -46,6 +46,10 @@ export function fakeChrome({ local = fakeArea({}, { name: 'local' }), session = 
         return { ok: true };
       },
       openOptionsPage() {},
+      getManifest: () => ({ version: '1.2.3' }),
+      // `uninstallPages`: the pages asked for once Tellry is removed, in turn (uninstall-page.js).
+      uninstallPages: [],
+      async setUninstallURL(url) { this.uninstallPages.push(url); },
     },
     storage: { local, session, sync, onChanged },
     // No tabs open: the reading queue (reading-queue.js) finds none to reconcile with.

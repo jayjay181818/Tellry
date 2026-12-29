@@ -27,6 +27,7 @@ Use lowercase names with underscores. Keep the same campaign name across channel
 | Text-to-speech | `tellry_text_to_speech` | [Reddit](https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=reddit&utm_medium=social&utm_campaign=tellry_text_to_speech) |
 | Document reading | `tellry_document_reading` | [Discord](https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=discord&utm_medium=social&utm_campaign=tellry_document_reading) |
 | Audiobook creation | `tellry_audiobook_creation` | [YouTube](https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=youtube&utm_medium=video&utm_campaign=tellry_audiobook_creation) |
+| Adding Tellry again | `tellry_reinstall` | [Page shown after removing Tellry](https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=website&utm_medium=referral&utm_campaign=tellry_reinstall), its only place |
 
 ## Read the reports
 

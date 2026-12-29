@@ -116,6 +116,12 @@ Saved titles, URLs, progress, collections, bookmarks and notes stay local. Reade
 - When the browser can’t open a folder, the finished book waits in Tellry’s private browser storage, unencrypted, until the user deletes it under **Files** or seven days pass.
 - Chrome's folder picker grants access to the chosen folder. Tellry checks matching numbered MP3s there before resuming. The user chooses the folder again on reopening. Finished files can include chapter names, title, author and cover art. Numbered MP3s also include a track fingerprint. Cover art stays local. Files remain until the user deletes them.
 
+## To add for the next version
+
+After someone removes Tellry, Chrome opens [a page on the project's website](https://jayjay181818.github.io/Tellry/goodbye.html) that asks why. `chrome.runtime.setUninstallURL` needs no permission. The address holds only the version number, so the permission justifications and data disclosure stay the same. Put this in the reviewer notes:
+
+> Removing the extension opens an optional feedback page on the project's website. The address contains the extension's version number and no user data. The page has no analytics.
+
 ## Manual submission checklist
 
 Publishing a GitHub release does not upload or submit anything to the Chrome Web Store.

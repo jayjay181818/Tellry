@@ -6,7 +6,7 @@
 export const SMOKES = {
   isolation: 12, 'local-playback': 3, 'chat-highlighting': 16, 'google-docs': 4, 'reader-pdf': 30,
   'reading-tools': 9, lesson: 6, comments: 26, 'export-drafts': 12, 'draft-book': 15,
-  'book-download': 20, 'engine-access': 3, offline: 10, listening: 17, library: 11, 'reading-privacy': 12,
+  'book-download': 20, 'engine-access': 3, offline: 10, listening: 17, library: 11, 'reading-privacy': 12, uninstall: 4,
 };
 
 /** "2/3" as { index: 2, total: 3 }. */

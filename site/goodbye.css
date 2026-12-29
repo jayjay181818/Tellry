@@ -1,0 +1,87 @@
+/* The page Chrome opens after someone removes Tellry (goodbye.html). It asks no other site for
+   anything, so its headings use the extension's own typeface, copied in by scripts/build-site.mjs.
+   The reasons are lines of text. The one chosen is marked the way Tellry marks what it's reading. */
+@font-face {
+  font-family: Geist;
+  src: url('Geist-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+:root {
+  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-head: Geist, system-ui, -apple-system, sans-serif;
+  --mark: #ffe066; /* SENTENCE_STYLES.yellow in src/reading-display.js */
+  --play: #389c5a; /* LINE_GREEN there: at least 3:1 on light and dark */
+}
+
+.goodbye {
+  display: grid; grid-template: 'message why' auto 'again why' 1fr / minmax(0, 5fr) minmax(0, 7fr);
+  gap: 56px 72px; padding-top: 56px;
+}
+.message { grid-area: message; }
+.why { grid-area: why; }
+.again { grid-area: again; }
+
+.goodbye h1 { font-weight: 600; font-size: clamp(40px, 5vw, 60px); text-wrap: balance; }
+.goodbye .lede { margin: 0; }
+.goodbye h2 { margin: 0 0 8px; font: 600 19px/1.4 var(--font-head); letter-spacing: -0.01em; }
+.why h2 { margin-bottom: 14px; }
+.again p { margin: 0 0 18px; color: var(--muted); max-width: 26em; }
+
+.reasons { list-style: none; margin: 0; padding: 0; }
+.reasons summary {
+  position: relative; padding: 9px 0 9px 32px; list-style: none; cursor: pointer;
+  font: 600 clamp(20px, 2.1vw, 26px)/1.35 var(--font-head); letter-spacing: -0.015em;
+}
+.reasons summary::-webkit-details-marker { display: none; }
+.reasons summary::before {
+  content: ''; position: absolute; left: 3px; top: calc(9px + (1lh - 16px) / 2); width: 14px; height: 16px;
+  background: var(--play); clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.reasons [open] > summary::before { transform: rotate(90deg); }
+.reasons summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 6px; }
+
+/* The chosen reason, marked as the sentence being read. */
+.line {
+  margin-left: -4px; padding: 1px 4px 2px;
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 0 100%;
+}
+.reasons summary:hover .line { background-color: color-mix(in srgb, var(--mark) 30%, transparent); }
+.reasons [open] .line { background-size: 100% 100%; color: var(--ink); }
+
+.answer { padding: 6px 0 24px 32px; max-width: 38em; }
+.answer p { margin: 0 0 12px; color: var(--muted); }
+.answer strong { color: var(--fg); }
+.answer .actions { margin-top: 18px; }
+.why .fine { margin-top: 26px; padding-left: 32px; max-width: 44em; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .reasons { interpolate-size: allow-keywords; }
+  .reasons summary::before { transition: transform 0.15s; }
+  .reasons details::details-content {
+    block-size: 0; overflow: clip;
+    transition: block-size 0.2s ease-out, content-visibility 0.2s allow-discrete;
+  }
+  .reasons details[open]::details-content { block-size: auto; }
+}
+/* On a light page the mark runs along the text, one line after another. On a dark one it's there at
+   once: the text under it turns dark, and couldn't be read until the mark reached it. */
+@media (prefers-reduced-motion: no-preference) and (prefers-color-scheme: light) {
+  .reasons [open] .line { transition: background-size 0.45s ease-out; }
+}
+
+/* A contrast theme replaces the colours above, and with them the triangle and the mark. */
+@media (forced-colors: active) {
+  .reasons summary::before { background: CanvasText; forced-color-adjust: none; }
+  .reasons [open] .line { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+}
+
+@media (max-width: 860px) {
+  .goodbye { grid-template: 'message' 'why' 'again' / minmax(0, 1fr); gap: 40px; padding-top: 28px; }
+}
+@media (max-width: 560px) {
+  .goodbye { padding-top: 16px; }
+  .reasons summary { padding-left: 26px; }
+  .answer { padding-left: 26px; }
+  .why .fine { padding-left: 0; }
+}
