@@ -83,7 +83,9 @@ try {
     page.on('pageerror', (error) => problems.push(`reader: ${error.message}`));
     return page;
   };
-  // Clicks `selector` on `popup` and resolves to the reader page it opens (at `prefix`).
+  // Clicks `selector` on `popup` and resolves to the reader page it opens (at `prefix`). Leave out a
+  // &read= there: the page drops it from its address as it opens, and on a busy computer news of both
+  // addresses can come together, so that only the second is ever seen.
   async function readerFrom(popup, selector, prefix) {
     const known = new Set(browser.targets());
     const opened = browser.waitForTarget((t) => !known.has(t) && t.url().startsWith(prefix), { timeout: 30000 });
@@ -260,7 +262,7 @@ try {
   assert.equal(await popup.evaluate(() => document.querySelector('#read').textContent.trim()), 'Read this PDF');
   start = server.speech.length;
   const pdfUrl = encodeURIComponent(`${server.origin}/book.pdf`);
-  const readHere = await readerFrom(popup, '#read', `${readerUrl}?pdf=${pdfUrl}&read=toggle`);
+  const readHere = await readerFrom(popup, '#read', `${readerUrl}?pdf=${pdfUrl}`);
   await shownText(readHere);
   const readClip = await until(() => server.speech[start], 'reading to start by itself, as asked on the PDF tab', { timeout: 20000 });
   assert.match(readClip, /^A book on its own tab/);
@@ -281,11 +283,12 @@ try {
   // The shortcut's path (start-reading for the PDF's tab) goes the same way.
   {
     const known = new Set(browser.targets());
-    const opened = browser.waitForTarget((t) => !known.has(t) && t.url().startsWith(`${readerUrl}?pdf=${pdfUrl}&read=pick`), { timeout: 15000 });
+    const opened = browser.waitForTarget((t) => !known.has(t) && t.url().startsWith(`${readerUrl}?pdf=${pdfUrl}`), { timeout: 15000 });
     const reply = await settingsPage.evaluate((tab) => chrome.runtime.sendMessage({ type: 'start-reading', tabId: tab, mode: 'pick' }), pdfTabId);
     assert.deepEqual(reply, { ok: true, reader: 'pdf' });
     const page = await loadedAt(watch(await (await opened).page()), readerUrl);
     await shownText(page);
+    await page.waitForFunction(() => document.documentElement.classList.contains('ai-reader-picking'), { timeout: 10000 });
     await page.close();
     console.log('Choose where to start on a PDF tab opens it in reader view to choose there');
   }
@@ -354,7 +357,7 @@ try {
     await settled(real);
     assert.equal(await real.evaluate(() => document.querySelector('#read').textContent.trim()), 'Read this PDF');
     start = server.speech.length;
-    const reader = await readerFrom(real, '#read', `${readerUrl}?pdf=${encodeURIComponent(`${other}/toolbar.pdf`)}&read=toggle`);
+    const reader = await readerFrom(real, '#read', `${readerUrl}?pdf=${encodeURIComponent(`${other}/toolbar.pdf`)}`);
     await shownText(reader);
     const clip = await until(() => server.speech[start], 'reading the PDF with only the toolbar click\'s access', { timeout: 20000 });
     assert.match(clip, /^A book opened from the toolbar/);
@@ -375,7 +378,7 @@ try {
     await settled(localPopup);
     assert.equal(await localPopup.evaluate(() => document.querySelector('#read').textContent.trim()), 'Read this PDF');
     start = server.speech.length;
-    const localReader = await readerFrom(localPopup, '#read', `${readerUrl}?pdf=${encodeURIComponent(localUrl)}&read=toggle`);
+    const localReader = await readerFrom(localPopup, '#read', `${readerUrl}?pdf=${encodeURIComponent(localUrl)}`);
     await shownText(localReader);
     const localClip = await until(() => server.speech[start], 'reading the local PDF after the toolbar press', { timeout: 20000 });
     assert.match(localClip, /^A book on this computer/);
