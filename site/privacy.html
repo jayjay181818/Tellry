@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tellry privacy policy</title>
   <meta name="description" content="Privacy policy for the Tellry Chrome extension.">
-  <meta name="theme-color" content="#1a1917">
+  <meta name="theme-color" content="#4fb56e">
   <link rel="icon" href="tellry.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script src="light.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -19,10 +19,10 @@
     <nav aria-label="Page links"><a href="./">Home</a><a class="keep" href="guide/">Guide</a><a href="https://github.com/jayjay181818/Tellry">Source code</a></nav>
   </header>
 
-  <main id="main">
-    <section class="section policy">
+  <main id="main" class="paper">
+    <section class="policy">
       <h1>Privacy policy</h1>
-      <p class="section-lede">Updated December 29, 2026. Tellry is an open-source Chrome extension that reads web pages and documents aloud. This policy covers the Chrome Web Store version and the versions published at <a href="https://github.com/jayjay181818/Tellry">github.com/jayjay181818/Tellry</a>, an independent fork of <a href="https://github.com/swrdfish/Narro">Narro by swrdfish</a>.</p>
+      <p class="lede">Updated December 29, 2026. Tellry is an open-source Chrome extension that reads web pages and documents aloud. This policy covers the Chrome Web Store version and the versions published at <a href="https://github.com/jayjay181818/Tellry">github.com/jayjay181818/Tellry</a>, an independent fork of <a href="https://github.com/swrdfish/Narro">Narro by swrdfish</a>.</p>
 
       <h2>What Tellry handles</h2>
       <p>Tellry reads pages, selections and documents you choose. On chat and email sites this can include personal communications, such as messages in an open conversation. To hear just one passage, select it and choose <strong>Read selection aloud</strong>. <a href="#speech">Your voice choice</a> determines who receives the text.</p>
@@ -114,7 +114,9 @@
       <p>Neither this site nor the extension runs Google Analytics. Tellry sends no reading or browsing history, text, documents, speech requests, listening activity, voice choices, API keys or other extension usage to these reports. Your <a href="#usage">usage counts and cost estimates</a> are separate from store statistics. <a href="https://developer.chrome.com/docs/webstore/google-analytics">Google explains how the store measures visits and installs</a>.</p>
 
       <h2>This website</h2>
-      <p>Except for <a href="#uninstall">the page about removing Tellry</a>, this site uses Google Fonts. The home page also loads a GitHub star button from jsDelivr. Those services and GitHub can receive your IP address when your browser loads these resources. GitHub hosts this website and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">logs visitors&rsquo; IP addresses for security</a>. The site has no analytics of its own.</p>
+      <p>This website loads nothing from other sites. Its typefaces, pictures and the recordings on the home page are stored with it. It sets no cookies and has no analytics.</p>
+      <p>If you switch between light and dark, the site remembers your choice in your browser and doesn&rsquo;t send it anywhere. What you type or choose while trying things on the home page isn&rsquo;t kept or sent either.</p>
+      <p>GitHub hosts this website and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">logs visitors&rsquo; IP addresses for security</a>.</p>
 
       <h2>Contact and changes</h2>
       <p>For questions or privacy requests, open an issue at <a href="https://github.com/jayjay181818/Tellry/issues">github.com/jayjay181818/Tellry/issues</a>. If this policy changes, the updated version will be published at this URL with a new effective date.</p>

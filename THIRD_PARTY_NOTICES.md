@@ -36,9 +36,9 @@ MIT License allows its code to be combined this way). See
 | [PDF.js](https://github.com/mozilla/pdf.js) (`pdfjs-dist`, modern build, bundled without minification into `dist/pdf-extract.js` and `dist/pdf-ocr.js`, with its worker, character maps, standard font data, and pure-JS OpenJPEG / JBIG2 image-decoder fallbacks in `dist/pdf/`) | Reading text and rendering scanned pages of PDFs | Apache-2.0 (PDF.js); 2-clause BSD (OpenJPEG in `dist/pdf/wasm/LICENSE_OPENJPEG` and `LICENSE_PDFJS_OPENJPEG`); 3-clause BSD / Apache-2.0 (PDFium JBIG2 in `dist/pdf/wasm/LICENSE_JBIG2` and `LICENSE_PDFJS_JBIG2`) |
 | [lamejs](https://github.com/zhuker/lamejs), as [`@breezystack/lamejs`](https://github.com/shijinyu/lamejs) (in `dist/export-worker.js` only, unminified) | Encoding exported audio as MP3 | **LGPL-3.0** |
 | [KittenTTS](https://github.com/KittenML/KittenTTS) 0.8 reference code, adapted in `src/kitten.js` (symbol table, tokenizer, sentence splitting, voice styles) | Kitten TTS text handling | Apache-2.0 |
-| [Geist](https://github.com/vercel/geist-font) SemiBold (`src/fonts/`) | Wordmark in the popup; headings of the website's `goodbye.html` | SIL Open Font License 1.1 (`src/fonts/Geist-OFL.txt`) |
-| [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) (`@fontsource/atkinson-hyperlegible`, regular and bold, Latin and Latin Extended, in `dist/fonts/atkinson/`) | A typeface for the reader view | SIL Open Font License 1.1 (`dist/fonts/atkinson/OFL.txt`) |
-| [OpenDyslexic](https://opendyslexic.org/) (`@fontsource/opendyslexic`, regular and bold, Latin, in `dist/fonts/opendyslexic/`) | A typeface for the reader view | SIL Open Font License 1.1 (`dist/fonts/opendyslexic/OFL.txt`) |
+| [Geist](https://github.com/vercel/geist-font) SemiBold (`src/fonts/`) | Wordmark in the popup | SIL Open Font License 1.1 (`src/fonts/Geist-OFL.txt`) |
+| [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) (`@fontsource/atkinson-hyperlegible`, regular and bold, Latin and Latin Extended, in `dist/fonts/atkinson/`; Latin in `site/fonts/`) | A typeface for the reader view; the website's typeface | SIL Open Font License 1.1 (`dist/fonts/atkinson/OFL.txt`, `site/fonts/atkinson-hyperlegible-OFL.txt`) |
+| [OpenDyslexic](https://opendyslexic.org/) (`@fontsource/opendyslexic`, regular and bold, Latin, in `dist/fonts/opendyslexic/`; regular in `site/fonts/`) | A typeface for the reader view, and to try on the website | SIL Open Font License 1.1 (`dist/fonts/opendyslexic/OFL.txt`, `site/fonts/opendyslexic-OFL.txt`) |
 
 Licence texts for Tesseract.js and tesseract.js-core are copied to `dist/ocr/` at build time, PDF.js's
 to `dist/pdf/`, phonon-tts's to `dist/phonon/`, the Geist licence to `dist/fonts/`, and the Atkinson Hyperlegible and OpenDyslexic
@@ -94,7 +94,7 @@ Their licences apply to your use of them.
 | Model | Licence |
 |---|---|
 | [Kokoro-82M](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) | Apache-2.0 |
-| [Phonon 31M English](https://huggingface.co/gradium/phonon-31m-en) and its [voices](https://huggingface.co/gradium/phonon-voices) (Gradium), at the commits pinned in `src/model-pins.json` | Apache-2.0 |
+| [Phonon 31M English](https://huggingface.co/gradium/phonon-31m-en) and its [voices](https://huggingface.co/gradium/phonon-voices) (Gradium), at the commits pinned in `src/model-pins.json`. The recordings on the website (`site/home/voices/`) were made with them | Apache-2.0 |
 | [Supertonic 2](https://huggingface.co/onnx-community/Supertonic-TTS-2-ONNX) (Supertone) | OpenRAIL; review its use restrictions before commercial use |
 | [Piper voices](https://huggingface.co/rhasspy/piper-voices) | Varies by voice; see each voice's model card |
 | [Kitten TTS Nano 0.8](https://huggingface.co/KittenML/kitten-tts-nano-0.8-int8) (KittenML) | Apache-2.0 |
