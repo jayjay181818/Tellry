@@ -120,7 +120,7 @@ Saved titles, URLs, progress, collections, bookmarks and notes stay local. Reade
 
 After someone removes Tellry, Chrome opens [a page on the project's website](https://jayjay181818.github.io/Tellry/goodbye.html) that asks why. `chrome.runtime.setUninstallURL` needs no permission. The address holds only the version number, so the permission justifications and data disclosure stay the same. Put this in the reviewer notes:
 
-> Removing the extension opens an optional feedback page on the project's website. The address contains the extension's version number and no user data. The page has no analytics.
+> Removing the extension opens an optional feedback page on the project's website. The address contains the extension's version number and no user data. The page has no analytics. It links to a Google Form and to GitHub, and nothing is sent unless the person sends it.
 
 ## Manual submission checklist
 

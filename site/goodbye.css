@@ -50,10 +50,11 @@
 .reasons [open] .line { background-size: 100% 100%; color: var(--ink); }
 
 .answer { padding: 6px 0 24px 32px; max-width: 38em; }
-.answer p { margin: 0 0 12px; color: var(--muted); }
+.answer p { margin: 0 0 12px; color: var(--muted); text-wrap: pretty; }
 .answer strong { color: var(--fg); }
 .answer .actions { margin-top: 18px; }
-.why .fine { margin-top: 26px; padding-left: 32px; max-width: 44em; }
+.why .fine { max-width: 44em; text-wrap: pretty; }
+.reasons + .fine { margin-top: 26px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .reasons { interpolate-size: allow-keywords; }
@@ -82,6 +83,7 @@
 @media (max-width: 560px) {
   .goodbye { padding-top: 16px; }
   .reasons summary { padding-left: 26px; }
-  .answer { padding-left: 26px; }
-  .why .fine { padding-left: 0; }
+  .answer { padding-left: 0; }
+  .answer .actions { flex-direction: column; }
+  .answer .button { justify-content: center; }
 }

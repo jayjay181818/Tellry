@@ -11,7 +11,8 @@ import { fakeIndexedDB } from './fake-chrome.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const PAGE = 'https://jayjay181818.github.io/Tellry/goodbye.html';
-const FORMS = 'https://github.com/jayjay181818/Tellry/issues/new';
+const GITHUB = 'https://github.com/jayjay181818/Tellry/issues/new';
+const ANONYMOUS = 'https://docs.google.com/forms/d/e/1FAIpQLSfFI6Y2GWKKEAHH32T9bLyINQT9LNgZ2hp5iKdxYkSMCrG0CA/viewform';
 
 /** The page as it's opened at `address`, once its script has run. */
 function goodbye(address = PAGE) {
@@ -19,7 +20,8 @@ function goodbye(address = PAGE) {
   window.eval(read('site/goodbye.js'));
   return window.document;
 }
-const forms = (document) => [...document.querySelectorAll('a')].filter((link) => link.href.startsWith(FORMS));
+const formsAt = (site, part) => [...part.querySelectorAll('a')].filter((link) => link.href.startsWith(site));
+const says = (reason) => reason.querySelector('summary').textContent.trim();
 
 test('Chrome is given the page as Tellry is installed and updated, with only the version in it', async () => {
   const { runtime } = fakeChrome().chrome;
@@ -66,28 +68,40 @@ test('the page can load only what’s on its own website', () => {
   for (const [, address] of `${read('site/goodbye.css')}${read('site/style.css')}`.matchAll(/url\(['"]?([^'")]+)/g)) assert.doesNotMatch(address, /^(https?:)?\/\//);
 });
 
-test('each reason has a form that exists, about that reason', () => {
-  const document = goodbye(`${PAGE}#4.11.0`);
-  const reasons = [...document.querySelectorAll('details')];
+test('each reason can be sent anonymously, with that reason and the version filled in', () => {
+  const reasons = [...goodbye(`${PAGE}#4.11.0`).querySelectorAll('details')];
   assert.equal(reasons.length, 9);
   for (const reason of reasons) {
-    const says = reason.querySelector('summary').textContent.trim();
-    const links = forms(reason);
-    assert.equal(links.length, 1, says);
-    const { template, title, ...fields } = Object.fromEntries(new URL(links[0].href).searchParams);
-    const path = `.github/ISSUE_TEMPLATE/${template}`;
-    assert.ok(existsSync(path), `${says}: there's no form ${template}`);
-    const form = read(path);
-    // GitHub fills in a field by its id, and answers 404 to a label the person may not add.
-    const ids = [...form.matchAll(/^ +id: (\S+)$/gm)].map(([, id]) => id);
-    for (const field of Object.keys(fields)) assert.ok(ids.includes(field), `${says}: ${template} has no field ${field}`);
-    if (title) assert.equal(title, `${/^title: "(.*)"$/m.exec(form)[1]}${says}`);
-    else assert.equal(template, 'feature_request.yml', says);
+    const links = formsAt(ANONYMOUS, reason);
+    assert.equal(links.length, 1, says(reason));
+    // The numbers are Google's names for its questions. docs/uninstall-feedback.md says how to check them.
+    assert.deepEqual(Object.fromEntries(new URL(links[0].href).searchParams),
+      { usp: 'pp_url', 'entry.899312487': says(reason), 'entry.1395688203': '4.11.0' });
   }
 });
 
+test('each GitHub link has a form that exists, about that reason', () => {
+  const linked = [...goodbye(`${PAGE}#4.11.0`).querySelectorAll('details')].filter((reason) => {
+    const links = formsAt(GITHUB, reason);
+    if (!links.length) return false;
+    assert.equal(links.length, 1, says(reason));
+    const { template, title, ...fields } = Object.fromEntries(new URL(links[0].href).searchParams);
+    const path = `.github/ISSUE_TEMPLATE/${template}`;
+    assert.ok(existsSync(path), `${says(reason)}: there's no form ${template}`);
+    const form = read(path);
+    // GitHub fills in a field by its id, and answers 404 to a label the person may not add.
+    const ids = [...form.matchAll(/^ +id: (\S+)$/gm)].map(([, id]) => id);
+    for (const field of Object.keys(fields)) assert.ok(ids.includes(field), `${says(reason)}: ${template} has no field ${field}`);
+    if (title) assert.equal(title, `${/^title: "(.*)"$/m.exec(form)[1]}${says(reason)}`);
+    else assert.equal(template, 'feature_request.yml', says(reason));
+    return true;
+  });
+  // Nobody has to say in public that they no longer need it.
+  assert.equal(linked.length, 8);
+});
+
 test('the version goes in the forms that ask for it, and only a version does', () => {
-  const versions = (address) => forms(goodbye(address)).map((link) => new URL(link.href).searchParams.get('version'));
+  const versions = (address) => [...goodbye(address).querySelectorAll('.reasons .button')].map((link) => new URL(link.href).searchParams.get(link.dataset.version));
   const asked = goodbye().querySelectorAll('a[data-version]').length;
   assert.equal(versions(`${PAGE}#4.11.0`).filter((version) => version === '4.11.0').length, asked);
   assert.ok(asked > 0);

@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- The page Chrome opens after someone removes Tellry (src/uninstall-page.js). Installed versions
        keep this address, so it has to stay. Nothing here may come from, or be sent to, another site
-       until the person follows a link. -->
+       until the person follows a link. The reasons are also the choices in a Google Form, word for
+       word, so change both (docs/uninstall-feedback.md). -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Tellry has been removed</title>
   <meta name="description" content="Tell us why you removed Tellry, find a fix for what went wrong, or add it again.">
@@ -39,7 +40,10 @@
             <div class="answer">
               <p>If nothing happened when you pressed Read, reloading the page can fix it. <a href="guide/problems.html">The troubleshooting guide</a> also covers voices that won't start and speech that stops and starts.</p>
               <p>To report it, say what you were doing and what Tellry did instead.</p>
-              <div class="actions"><a class="button primary" data-version="version" href="https://github.com/jayjay181818/Tellry/issues/new?template=uninstalled.yml&amp;title=Why+I+removed+Tellry:+Something+wasn't+working">Report it on GitHub</a></div>
+              <div class="actions">
+                <a class="button primary" data-version="entry.1395688203" href="https://docs.google.com/forms/d/e/1FAIpQLSfFI6Y2GWKKEAHH32T9bLyINQT9LNgZ2hp5iKdxYkSMCrG0CA/viewform?usp=pp_url&amp;entry.899312487=Something+wasn't+working">Answer anonymously</a>
+                <a class="button" data-version="version" href="https://github.com/jayjay181818/Tellry/issues/new?template=uninstalled.yml&amp;title=Why+I+removed+Tellry:+Something+wasn't+working">Report it on GitHub</a>
+              </div>
             </div>
           </details></li>
           <li><details name="reason">
@@ -47,7 +51,10 @@
             <div class="answer">
               <p>Tellry may already do it. It reads <a href="guide/documents.html">PDFs, ebooks and Word files</a>, <a href="guide/docs-and-kindle.html">Google Docs and Kindle books</a> and <a href="guide/chats.html">chats</a>, and it can <a href="guide/audiobooks.html">make audiobooks</a>.</p>
               <p>If it's something else, tell us what you were trying to do.</p>
-              <div class="actions"><a class="button primary" href="https://github.com/jayjay181818/Tellry/issues/new?template=feature_request.yml">Suggest it on GitHub</a></div>
+              <div class="actions">
+                <a class="button primary" data-version="entry.1395688203" href="https://docs.google.com/forms/d/e/1FAIpQLSfFI6Y2GWKKEAHH32T9bLyINQT9LNgZ2hp5iKdxYkSMCrG0CA/viewform?usp=pp_url&amp;entry.899312487=A+feature+I+needed+was+missing">Answer anonymously</a>
+                <a class="button" href="https://github.com/jayjay181818/Tellry/issues/new?template=feature_request.yml">Suggest it on GitHub</a>
+              </div>
             </div>
           </details></li>
           <li><details name="reason">
@@ -55,7 +62,10 @@
             <div class="answer">
               <p>Tellry starts with one Kokoro voice, but there are many more. Phonon has 42 free ones, and with your own API key you can use paid voices from OpenAI, ElevenLabs and Google Gemini. <a href="guide/voices.html">Compare the voices</a>.</p>
               <p>Which one did you hear, and what was wrong with it?</p>
-              <div class="actions"><a class="button primary" data-version="version" href="https://github.com/jayjay181818/Tellry/issues/new?template=uninstalled.yml&amp;title=Why+I+removed+Tellry:+The+voices+didn't+sound+natural+enough">Tell us on GitHub</a></div>
+              <div class="actions">
+                <a class="button primary" data-version="entry.1395688203" href="https://docs.google.com/forms/d/e/1FAIpQLSfFI6Y2GWKKEAHH32T9bLyINQT9LNgZ2hp5iKdxYkSMCrG0CA/viewform?usp=pp_url&amp;entry.899312487=The+voices+didn't+sound+natural+enough">Answer anonymously</a>
+                <a class="button" data-version="version" href="https://github.com/jayjay181818/Tellry/issues/new?template=uninstalled.yml&amp;title=Why+I+removed+Tellry:+The+voices+didn't+sound+natural+enough">Tell us on GitHub</a>
+              </div>
             </div>
           </details></li>
           <li><details name="reason">
@@ -63,7 +73,10 @@
             <div class="answer">
               <p>The first reading waits while Tellry downloads the voice. If it stayed slow after that, a lighter voice may suit your computer, and the voices built into it need no download. <a href="guide/problems.html#speech-stops-and-starts">The guide has more to try</a>.</p>
               <p>If you know what computer you have, please tell us.</p>
-              <div class="actions"><a class="button primary" data-version="version" href="https://github.com/jayjay181818/Tellry/issues/new?template=uninstalled.yml&amp;title=Why+I+removed+Tellry:+It+was+too+slow,+or+slowed+my+computer+down">Tell us on GitHub</a></div>
+              <div class="actions">
+                <a class="button primary" data-version="entry.1395688203" href="https://docs.google.com/forms/d/e/1FAIpQLSfFI6Y2GWKKEAHH32T9bLyINQT9LNgZ2hp5iKdxYkSMCrG0CA/viewform?usp=pp_url&amp;entry.899312487=It+was+too+slow,+or+slowed+my+computer+down">Answer anonymously</a>
+                <a class="button" data-version="version" href="https://github.com/jayjay181818/Tellry/issues/new?template=uninstalled.yml&amp;title=Why+I+removed+Tellry:+It+was+too+slow,+or+slowed+my+computer+down">Tell us on GitHub</a>
+              </div>
             </div>
           </details></li>
           <li><details name="reason">
@@ -71,7 +84,10 @@
             <div class="answer">
               <p>One button is enough for most pages. Open Tellry from the toolbar and press <strong>Read this page</strong>. <a href="guide/">The guide</a> shows the rest, with pictures.</p>
               <p>Where did you get stuck?</p>
-              <div class="actions"><a class="button primary" data-version="version" href="https://github.com/jayjay181818/Tellry/issues/new?template=uninstalled.yml&amp;title=Why+I+removed+Tellry:+It+was+difficult+to+use">Tell us on GitHub</a></div>
+              <div class="actions">
+                <a class="button primary" data-version="entry.1395688203" href="https://docs.google.com/forms/d/e/1FAIpQLSfFI6Y2GWKKEAHH32T9bLyINQT9LNgZ2hp5iKdxYkSMCrG0CA/viewform?usp=pp_url&amp;entry.899312487=It+was+difficult+to+use">Answer anonymously</a>
+                <a class="button" data-version="version" href="https://github.com/jayjay181818/Tellry/issues/new?template=uninstalled.yml&amp;title=Why+I+removed+Tellry:+It+was+difficult+to+use">Tell us on GitHub</a>
+              </div>
             </div>
           </details></li>
           <li><details name="reason">
@@ -79,32 +95,44 @@
             <div class="answer">
               <p>Voices that run on your computer don't send your text anywhere. Online voices receive the text they read. The <a href="privacy.html">privacy policy</a> has the details.</p>
               <p>Removing Tellry deleted the settings, history and API keys it kept in this browser. Files you saved are still on your computer, and copies you put in Chrome sync can remain. If you made an API key just for Tellry, delete it on that service's website too.</p>
-              <div class="actions"><a class="button primary" data-version="version" href="https://github.com/jayjay181818/Tellry/issues/new?template=uninstalled.yml&amp;title=Why+I+removed+Tellry:+I+had+privacy+concerns">Tell us on GitHub</a></div>
+              <div class="actions">
+                <a class="button primary" data-version="entry.1395688203" href="https://docs.google.com/forms/d/e/1FAIpQLSfFI6Y2GWKKEAHH32T9bLyINQT9LNgZ2hp5iKdxYkSMCrG0CA/viewform?usp=pp_url&amp;entry.899312487=I+had+privacy+concerns">Answer anonymously</a>
+                <a class="button" data-version="version" href="https://github.com/jayjay181818/Tellry/issues/new?template=uninstalled.yml&amp;title=Why+I+removed+Tellry:+I+had+privacy+concerns">Tell us on GitHub</a>
+              </div>
             </div>
           </details></li>
           <li><details name="reason">
             <summary><span class="line">I found a better alternative</span></summary>
             <div class="answer">
               <p>What does it do better? Its name and one thing you like about it would tell us a lot.</p>
-              <div class="actions"><a class="button primary" data-version="version" href="https://github.com/jayjay181818/Tellry/issues/new?template=uninstalled.yml&amp;title=Why+I+removed+Tellry:+I+found+a+better+alternative">Tell us on GitHub</a></div>
+              <div class="actions">
+                <a class="button primary" data-version="entry.1395688203" href="https://docs.google.com/forms/d/e/1FAIpQLSfFI6Y2GWKKEAHH32T9bLyINQT9LNgZ2hp5iKdxYkSMCrG0CA/viewform?usp=pp_url&amp;entry.899312487=I+found+a+better+alternative">Answer anonymously</a>
+                <a class="button" data-version="version" href="https://github.com/jayjay181818/Tellry/issues/new?template=uninstalled.yml&amp;title=Why+I+removed+Tellry:+I+found+a+better+alternative">Tell us on GitHub</a>
+              </div>
             </div>
           </details></li>
           <li><details name="reason">
             <summary><span class="line">I no longer need it</span></summary>
             <div class="answer">
               <p>Thank you for trying it. If something would have made Tellry more useful to you, we'd like to know.</p>
-              <div class="actions"><a class="button primary" data-version="version" href="https://github.com/jayjay181818/Tellry/issues/new?template=uninstalled.yml&amp;title=Why+I+removed+Tellry:+I+no+longer+need+it">Tell us on GitHub</a></div>
+              <div class="actions">
+                <a class="button primary" data-version="entry.1395688203" href="https://docs.google.com/forms/d/e/1FAIpQLSfFI6Y2GWKKEAHH32T9bLyINQT9LNgZ2hp5iKdxYkSMCrG0CA/viewform?usp=pp_url&amp;entry.899312487=I+no+longer+need+it">Answer anonymously</a>
+              </div>
             </div>
           </details></li>
           <li><details name="reason">
             <summary><span class="line">Something else</span></summary>
             <div class="answer">
               <p>Tell us in your own words. One line is enough.</p>
-              <div class="actions"><a class="button primary" data-version="version" href="https://github.com/jayjay181818/Tellry/issues/new?template=uninstalled.yml&amp;title=Why+I+removed+Tellry:+Something+else">Tell us on GitHub</a></div>
+              <div class="actions">
+                <a class="button primary" data-version="entry.1395688203" href="https://docs.google.com/forms/d/e/1FAIpQLSfFI6Y2GWKKEAHH32T9bLyINQT9LNgZ2hp5iKdxYkSMCrG0CA/viewform?usp=pp_url&amp;entry.899312487=Something+else">Answer anonymously</a>
+                <a class="button" data-version="version" href="https://github.com/jayjay181818/Tellry/issues/new?template=uninstalled.yml&amp;title=Why+I+removed+Tellry:+Something+else">Tell us on GitHub</a>
+              </div>
             </div>
           </details></li>
         </ul>
-        <p class="fine">You don't have to answer. Tellry sent this page nothing about what you read or how you used it, and the page doesn't record which reasons you open. Posts on GitHub are public and need an account. <a href="privacy.html#uninstall">What this page can see</a></p>
+        <p class="fine">You don't have to answer. Tellry sent this page nothing about what you read or how you used it, and the page doesn't record which reasons you open. <a href="privacy.html#uninstall">What this page can see</a></p>
+        <p class="fine">The anonymous form is a Google Form. It doesn't ask for your name, email address or a sign-in, so we can't reply. GitHub needs an account and posts there are public, but you can get an answer.</p>
       </div>
 
       <div class="again">
