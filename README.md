@@ -110,7 +110,7 @@ the computer for everything else.
 
 Tellry requires Chrome 147 or newer.
 
-Install [Tellry from the Chrome Web Store](https://chromewebstore.google.com/detail/oldghehkhfmajhkcldgidjecopckgjdl)
+Install [Tellry from the Chrome Web Store](https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=github&utm_medium=referral&utm_campaign=tellry_install)
 or load it as an unpacked extension using the steps below. Either download a release, which needs nothing else, or build it yourself. The voices
 that run in your browser are downloaded by the extension itself, the first time you use them.
 
@@ -226,7 +226,8 @@ to keep Tellry loaded: it only works while developer mode is on.
   any version you put off with **Not now**. Turn it off with **Tell me when a new version is out** in
   **Shortcuts & help**, and nothing is asked unless you press **Check now**. A copy installed from a
   store updates itself and never asks.
-- **Tellry has no analytics, accounts or speech servers of its own.** It does not sell data or use it for advertising. See the [privacy policy](https://jayjay181818.github.io/Tellry/privacy.html) for details.
+- **The extension has no analytics or tracking.** Tellry has no accounts or speech servers of its own. It does not sell data or use it for advertising.
+- The Chrome Web Store gives the developer aggregate statistics on listing visits, referrals and installs. Store links use shared labels, such as `github`, to show where visitors came from. These reports do not include what you read or how you use the extension. See the [privacy policy](https://jayjay181818.github.io/Tellry/privacy.html#store).
 
 ## Model and voice lists
 

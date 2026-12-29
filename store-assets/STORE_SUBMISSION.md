@@ -51,9 +51,13 @@ Choose Save draft to keep edits encrypted in this Chrome profile. Load the draft
 
 Tellry is free and open source. It is an independent fork of Narro by swrdfish.
 
+The Tellry extension has no analytics or tracking. The Chrome Web Store gives the developer aggregate reports on listing visits, referrals and installs. These reports do not include what you read or how you use Tellry.
+
 Privacy policy: https://jayjay181818.github.io/Tellry/privacy.html
 Source code and licences: https://github.com/jayjay181818/Tellry/releases
 ```
+
+For links **to** this listing, use the [store link guide](../docs/store-links.md). Keep the privacy, support and source links **on** the listing untagged.
 
 ## Assets to upload
 
@@ -101,7 +105,7 @@ Review these six recommended categories against the package and [Chrome’s disc
 
 In-browser speech and OCR run locally. Cloud voices, online system voices and custom servers receive speech text, including when used as backups. OpenRouter also forwards text to the model provider. OCR images stay local. Voice previews use sample material and may contact a provider.
 
-Chrome sync is off by default. It can send preferences to Google, with saved server details and usage counts each optional. Keys require a separate, passphrase-encrypted upload. Reading positions, queue entries, transcripts and documents stay out of sync. Tellry has no analytics and does not sell data or use it for advertising.
+Chrome sync is off by default. It can send preferences to Google, with saved server details and usage counts each optional. Keys require a separate, passphrase-encrypted upload. Reading positions, queue entries, transcripts and documents stay out of sync. The extension contains no analytics or tracking and does not sell data or use it for advertising. Google manages aggregate listing, referral and installation reports through the Chrome Web Store. These reports are separate from the extension’s usage counters.
 
 Saved titles, URLs, progress, collections, bookmarks and notes stay local. Reader keeps extracted document text in IndexedDB only after confirmation. Optional Library backups use a separate password by default. Plain JSON requires confirmation. Both exclude offline text and API keys.
 

@@ -4,11 +4,13 @@ Get Tellry from the Chrome Web Store, or load it yourself from a download. It ne
 
 ## From the Chrome Web Store
 
-1. Open [Tellry in the Chrome Web Store](https://chromewebstore.google.com/detail/oldghehkhfmajhkcldgidjecopckgjdl).
+1. Open [Tellry in the Chrome Web Store](https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=docs&utm_medium=referral&utm_campaign=tellry_install).
 2. Choose **Add to Chrome** and confirm.
 3. Click the puzzle-piece icon in the toolbar and pin Tellry.
 
 Chrome keeps this copy up to date by itself. This is the easiest way to use Tellry.
+
+The link above tells the Chrome Web Store you came from this guide. Google gives the developer aggregate statistics on listing visits and installs. The extension itself has no analytics or tracking. [How store links work](https://jayjay181818.github.io/Tellry/privacy.html#store).
 
 ## From a download
 
