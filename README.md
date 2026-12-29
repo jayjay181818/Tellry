@@ -19,9 +19,9 @@ spoken. Use a cloud voice with your own API key, or a voice that runs entirely i
 with no account and no server. It also supports Kindle Online Reader.
 
 <p align="center">
-  <a href="https://jayjay181818.github.io/Tellry/"><img src="docs/demo-readme.jpg" width="720" alt="Watch the demo (silent, with captions on screen): Tellry reads an article aloud and highlights each sentence"></a>
+  <a href="https://jayjay181818.github.io/Tellry/demo.mp4"><img src="docs/demo-readme.jpg" width="720" alt="Watch the demo (silent, with captions on screen): Tellry reads an article aloud and highlights each sentence"></a>
   <br>
-  <sub>Watch a demo</sub>
+  <sub>Watch a demo, or <a href="https://jayjay181818.github.io/Tellry/">hear Tellry read its own website</a></sub>
 </p>
 
 <table>
@@ -306,6 +306,9 @@ npm test               # test suite (Node's test runner + jsdom)
 npm run test:browser   # after building, with CHROME_FOR_TESTING set or a cached Chrome for Testing
 npm run site:preview   # preview the website and its guide (site/) at http://localhost:8000
 ```
+
+The home page reads itself aloud from recordings, so a changed sentence has to be recorded again.
+[docs/website.md](docs/website.md) explains how.
 
 The guide is Markdown in `site/guide/`, so you can edit a page on GitHub or here. `contents.json`
 sets the order. The build stops at a broken link or a missing picture, and names the line. To

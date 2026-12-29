@@ -1,6 +1,6 @@
-// Renders the demo video and its two pictures into docs/, for the README and the landing page:
+// Renders the demo video and its two pictures into docs/, for the README, which opens the video on the website:
 //   docs/demo.mp4         1920×1080 H.264, no audio track, moov atom first (+faststart)
-//   docs/demo-poster.jpg  the landing page's poster
+//   docs/demo-poster.jpg  a picture of the video, for anywhere that needs one
 //   docs/demo-readme.jpg  the README's picture, with a play button
 // Run from this folder (npm run render) or the repository root (npm run video).
 import { execFileSync } from 'node:child_process';

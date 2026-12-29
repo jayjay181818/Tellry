@@ -97,14 +97,14 @@ const layout = ({ title, summary, html, page, menu, previous, next }) => `<!doct
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${page === 'index' ? 'Tellry guide' : `${escapeHtml(title)} · Tellry guide`}</title>
   <meta name="description" content="${escapeHtml(summary)}">
-  <meta name="theme-color" content="#1a1917">
+  <meta name="theme-color" content="#4fb56e">
   <link rel="canonical" href="${SITE}guide/${page === 'index' ? '' : `${page}.html`}">
   <link rel="icon" href="../tellry.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="../fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/atkinson-hyperlegible-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="guide.css">
+  <script src="../light.js"></script>
   <script src="guide.js" defer></script>
 </head>
 <body class="guide-page">
@@ -126,7 +126,7 @@ const layout = ({ title, summary, html, page, menu, previous, next }) => `<!doct
       </details>
       <script>if (matchMedia('(max-width: 860px)').matches) document.querySelector('.contents').open = false;</script>
     </div>
-    <main id="main">
+    <main id="main" class="paper">
       <article>
         <h1>${escapeHtml(title)}</h1>
 ${html}

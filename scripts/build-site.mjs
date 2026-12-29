@@ -1,5 +1,5 @@
-// Builds the landing page (site/) into site-dist/, copying in the logo, icons and screenshots so
-// they live in one place in the repository, and the guide (site/guide/) from its Markdown.
+// Builds the website (site/) into site-dist/, copying in the logo, icons and demo so they live in
+// one place in the repository, and the guide (site/guide/) from its Markdown.
 // Published to GitHub Pages by .github/workflows/pages.yml, which installs no packages first.
 import { cpSync, mkdirSync, rmSync } from 'node:fs';
 import { basename } from 'node:path';
@@ -10,15 +10,9 @@ const COPIED = [
   ['icons/tellry.svg', 'tellry.svg'],
   ['icons/icon-32.png', 'icon-32.png'],
   ['icons/icon-128.png', 'icon-128.png'],
-  ['docs/audiobook.png', 'audiobook.png'],
-  ['docs/compare-voices.png', 'compare-voices.png'],
-  ['docs/popup.png', 'popup.png'],
   ['docs/social-preview.png', 'social-preview.png'],
+  // The README's demo opens here.
   ['docs/demo.mp4', 'demo.mp4'],
-  ['docs/demo-poster.jpg', 'demo-poster.jpg'],
-  // The headings of goodbye.html, which loads nothing from other sites. The licence goes with the font.
-  ['src/fonts/Geist-SemiBold.woff2', 'Geist-SemiBold.woff2'],
-  ['src/fonts/Geist-OFL.txt', 'Geist-OFL.txt'],
 ];
 
 /** Builds the whole website into `out`, replacing what's there. Returns how many pages the guide has. */
