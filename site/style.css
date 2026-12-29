@@ -33,7 +33,12 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+/* Glide to a section only when someone clicks a link to it, while the pointer is on that link. Someone
+   arriving from another page jumps straight there: a glide would aim for where the heading was before
+   the fonts loaded, and miss it. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(a[href*="#"]:hover) { scroll-behavior: smooth; }
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -221,10 +226,6 @@ h1 {
   .bottom { margin-top: 64px; padding-bottom: 28px; }
   .bottom nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; width: 100%; }
   .bottom nav a { padding: 10px 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
 }
 
 .preview-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 2rem; }
