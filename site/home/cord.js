@@ -28,8 +28,43 @@ export function reveal(change, { x, y }, closing = false) {
 }
 
 const cord = $('.cord'), knob = $('button', cord), string = $('svg path', cord);
+
+// Clean snap. Fetch the two small clicks ahead of time, but only open the speakers on a pull.
+// Web Audio lets the click mix with the reader without taking over its media controls.
+let speakers;
+function clickFor(mode) {
+  let bytes, decoded;
+  const load = () => bytes ??= fetch(`home/clean-${mode}.wav`)
+    .then((response) => response.ok ? response.arrayBuffer() : null).catch(() => null);
+  if (!navigator.connection?.saveData) load();
+  return () => decoded ??= load().then((data) => data && speakers.decodeAudioData(data)).catch(() => null);
+}
+const lightsOut = clickFor('dark'), lightsOn = clickFor('light');
+
+function prepareClick() {
+  try {
+    speakers ??= new AudioContext();
+    if (speakers.state !== 'running') speakers.resume().catch(() => {});
+    lightsOut();
+    lightsOn();
+  } catch { /* The switch still works without audio. */ }
+}
+
+async function snap(dark) {
+  if (!speakers) return;
+  const start = performance.now(), buffer = await (dark ? lightsOut() : lightsOn());
+  // A slow download mustn't produce a stray click later.
+  if (!buffer || speakers.state !== 'running' || document.hidden || performance.now() - start > 100) return;
+  const source = speakers.createBufferSource(), volume = speakers.createGain();
+  source.buffer = buffer;
+  volume.gain.value = 0.75;
+  source.connect(volume).connect(speakers.destination);
+  source.start();
+}
+
 function flip() {
   const dark = !window.light.dark;
+  snap(dark);
   reveal(() => window.light.set(dark), middle(knob.getBoundingClientRect()), dark);
 }
 const show = () => knob.setAttribute('aria-checked', window.light.dark);
@@ -93,6 +128,7 @@ onBeat((seconds) => {
 let tugging = false, pressed = null;
 export function tug() {
   if (tugging) return;
+  prepareClick();
   if (still.matches) return flip();
   tugging = true;
   hold = { x: points.at(-1).x, y: length + 34 };
@@ -124,7 +160,8 @@ function letGo(event) {
   pressed = hold = null;
   wake();
   if (event.type === 'pointercancel') return;
-  if (far < 6) tug(); else if (pulled) flip();
+  if (far < 6) tug();
+  else if (pulled) { prepareClick(); flip(); }
 }
 knob.addEventListener('pointerup', letGo);
 knob.addEventListener('pointercancel', letGo);
