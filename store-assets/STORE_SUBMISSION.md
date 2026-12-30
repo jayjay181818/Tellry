@@ -16,6 +16,8 @@ Read web pages, PDFs and EPUBs aloud with sentence highlighting. Free voices wor
 
 **Detailed description** (plain text for the listing; it can change without a new version, but the store reviews it)
 
+Don’t add long lists of file types, sites or services. On 30 December 2026 the store’s automatic check rejected 4.11.0 within minutes for [excessive keywords](https://developer.chrome.com/docs/webstore/troubleshooting#keyword-stuffing), because one sentence named six file types. The package itself was fine.
+
 ```text
 Tellry is a free text-to-speech extension for Chrome. It reads web pages, PDFs, EPUBs and other documents aloud and highlights each sentence as you listen. The free voices work offline once they have downloaded, and you don’t need an account.
 
@@ -29,9 +31,9 @@ Use the small player to pause, change speed or jump to another paragraph. Open t
 
 Comments under an article are skipped when the page marks them clearly. Turn this off in Reading settings to hear them.
 
-Read PDFs, EPUBs and other documents
+Read your documents
 
-Open a PDF, EPUB, Word (.docx), Markdown, HTML or text file in Reader view, or paste your own text. Adjust the font, spacing and line length, and choose a dyslexia-friendly typeface if it helps. Tellry can recognise text in scanned pages on your computer. You can also listen to an open Google Doc without saving a separate file.
+Open a document in Reader view, or paste your own text. The guide lists the file types it can read. Adjust the font, spacing and line length, and choose a dyslexia-friendly typeface if it helps. Tellry can recognise text in scanned pages on your computer. You can also listen to an open Google Doc without saving a separate file.
 
 Choose how you listen
 
