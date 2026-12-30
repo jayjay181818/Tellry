@@ -29,12 +29,17 @@ export function webpSize(bytes) {
 
 const address = (page) => (page === 'index' ? './' : `${page}.html`);
 
-/** The home page's list of things to do, each with the part of the guide it leads to: [{ name, also, href }, …] */
+/**
+ * The home page's list of things to do, each with the part of the guide it leads to: [{ name, also, href }, …].
+ * A name has to be plain text, as nothing here takes tags out.
+ */
 export function homeTasks(html) {
-  const text = (part) => part.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
-  return [...html.matchAll(/<details name="task"([^>]*)>([\s\S]*?)<\/details>/g)].map(([, about, inside]) => ({
-    name: text(/<summary>([\s\S]*?)<\/summary>/.exec(inside)[1]), also: text(/data-also="([^"]*)"/.exec(about)?.[1] ?? ''), href: /href="guide\/([^"]*)"/.exec(inside)[1],
-  }));
+  const text = (part) => part.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
+  return [...html.matchAll(/<details name="task"([^>]*)>([\s\S]*?)<\/details>/g)].map(([, about, inside]) => {
+    const name = /<summary>([^<]+)<\/summary>/.exec(inside)?.[1], href = /href="guide\/([^"]*)"/.exec(inside)?.[1];
+    if (!name || href === undefined) throw new Error(`site/index.html: each task needs a <summary> of plain text and a link into the guide, unlike <details name="task"${about}>.`);
+    return { name: text(name), also: text(/data-also="([^"]*)"/.exec(about)?.[1] ?? ''), href };
+  });
 }
 
 export function buildGuide(source, out, { tasks = [] } = {}) {
