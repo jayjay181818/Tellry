@@ -9,7 +9,7 @@ import puppeteer from 'puppeteer-core';
 import { buildSite } from './build-site.mjs';
 import { chromePath, removeFolder, startServer } from './smoke-kit.mjs';
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ogg': 'audio/ogg', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.woff2': 'font/woff2' };
 const folder = mkdtempSync(join(tmpdir(), 'tellry-site-'));
 buildSite(folder);
 const pages = {};
@@ -43,6 +43,15 @@ try {
   console.log(await browser.version());
   const page = await open('');
   await page.bringToFront();
+  // Observe the actual decoded clicks in muted Chrome. The two recordings differ in length.
+  await page.evaluate(() => {
+    window.clicks = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      start.apply(this, args);
+      window.clicks.push(this.buffer.duration);
+    };
+  });
   await page.click('#read');
   await until(page, reading);
   const first = await page.evaluate(reading);
@@ -62,13 +71,23 @@ try {
   assert.equal(await isDark(page), false);
   await page.focus('.cord button');
   await page.keyboard.press('Enter');
-  await until(page, () => document.documentElement.classList.contains('dark'));
+  await until(page, () => document.documentElement.classList.contains('dark') && window.clicks.length);
   for (const address of ['', 'guide/', 'privacy.html', 'goodbye.html']) {
     const other = await open(address);
     assert.equal(await isDark(other), true, `${address || 'home'} stays dark`);
     await other.close();
   }
   console.log('PASS: dark is kept from page to page.');
+
+  await page.bringToFront();
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.focus('.cord button');
+  await page.keyboard.press('Space');
+  await until(page, () => !document.documentElement.classList.contains('dark') && window.clicks.length >= 2);
+  const clicks = await page.evaluate(() => window.clicks);
+  assert.equal(clicks.length, 2);
+  assert.ok(Math.abs(clicks[0] - 0.142) < 0.002 && Math.abs(clicks[1] - 0.118) < 0.002);
+  console.log('PASS: the cord plays one dark click and one light click, including with reduced motion.');
 
   for (const address of ['', 'guide/', 'guide/voices.html', 'privacy.html', 'goodbye.html']) {
     const other = await open(address, { width: 320, scheme: 'dark' });

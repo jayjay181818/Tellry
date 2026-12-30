@@ -31,9 +31,11 @@ The page is text that Tellry's player reads aloud, with copies of Tellry's own w
 | `save.js` | The **Save as audio** panel. Nothing is saved |
 | `tasks.js` | The list of things to do, made from the `<details>` in `index.html` |
 | `desk.js` | The lines on the desk that move with the voice |
-| `cord.js` | The cord that switches between light and dark |
+| `cord.js` | The cord that switches between light and dark and plays the Clean snap clicks |
 
 Without scripts, the page is still all its words and links. People who ask their computer for less motion get none of the moving parts.
+
+Pulling the cord plays `home/clean-dark.wav` when the light goes out and `home/clean-light.wav` when it comes back on. These short clicks play independently of the voice. Changes from the browser or another tab are silent.
 
 ## Changing the words
 
