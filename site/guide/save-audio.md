@@ -1,6 +1,8 @@
 # Save as audio
 
-Turn an article or a document into an MP3 to play anywhere. You see the length and the price before anything is made.
+Turn a web page, a PDF or another document into an MP3 to play anywhere. It's free with a voice on your computer, and you see the length and the price before anything is made.
+
+You can hear one first: [this MP3](samples/tellry-sample.mp3) is what Tellry made of [our sample PDF](samples/tellry-sample.pdf), with a free voice called Imogen. It lasts under two minutes.
 
 ## Make an MP3
 
@@ -13,7 +15,10 @@ Turn an article or a document into an MP3 to play anywhere. You see the length a
 
 Keep the tab open until the file is ready. If it stops partway, you can download the part that was made and choose **Quote the rest** to finish.
 
-System voices and Kindle books can't be saved as audio.
+To turn a PDF, an EPUB or a Word file into an MP3, [open it in Tellry](documents.md#open-a-file-or-paste-text) first. Then follow the same steps from that tab.
+
+> [!NOTE]
+> System voices can't be saved as audio, so pick one of Tellry's own free voices. Kindle books can't be saved either.
 
 ## Change the text first
 

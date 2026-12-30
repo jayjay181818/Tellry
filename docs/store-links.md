@@ -10,7 +10,7 @@ Use lowercase names with underscores. Keep the same campaign name across channel
 | --- | --- | --- | --- |
 | GitHub README | `github` | `referral` | [GitHub README link](https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=github&utm_medium=referral&utm_campaign=tellry_install) |
 | Tellry homepage | `website` | `referral` | [Tellry homepage link](https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=website&utm_medium=referral&utm_campaign=tellry_install) |
-| Install guide | `docs` | `referral` | [Install guide link](https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=docs&utm_medium=referral&utm_campaign=tellry_install) |
+| Guide | `docs` | `referral` | [Guide link](https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=docs&utm_medium=referral&utm_campaign=tellry_install) |
 | Reddit | `reddit` | `social` | [Reddit link](https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=reddit&utm_medium=social&utm_campaign=tellry_install) |
 | Discord | `discord` | `social` | [Discord link](https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=discord&utm_medium=social&utm_campaign=tellry_install) |
 | YouTube | `youtube` | `video` | [YouTube link](https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=youtube&utm_medium=video&utm_campaign=tellry_install) |
@@ -28,6 +28,8 @@ Use lowercase names with underscores. Keep the same campaign name across channel
 | Document reading | `tellry_document_reading` | [Discord](https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=discord&utm_medium=social&utm_campaign=tellry_document_reading) |
 | Audiobook creation | `tellry_audiobook_creation` | [YouTube](https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=youtube&utm_medium=video&utm_campaign=tellry_audiobook_creation) |
 | Adding Tellry again | `tellry_reinstall` | [Page shown after removing Tellry](https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=website&utm_medium=referral&utm_campaign=tellry_reinstall), its only place |
+
+The guide's links come from `site/guide/contents.json`, where each page has the campaign that suits it. That way the reports can say which part of the guide brought someone, for example the audiobook pages.
 
 ## Read the reports
 

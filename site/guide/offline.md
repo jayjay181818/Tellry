@@ -1,6 +1,6 @@
 # Listen offline
 
-Voices that run on your computer work without the internet once they're downloaded. Download them before you go.
+Chrome can read to you with no internet, using a free voice that runs on your computer. Download the voice once, before you go, and it works on a plane, on a train or anywhere else.
 
 ## Download a voice
 
@@ -12,14 +12,18 @@ Voices that run on your computer work without the internet once they're download
 
 ![The Offline voices panel showing Kokoro ready offline, its size, and buttons to use, check or remove it](images/offline-voices.webp "Check files makes sure a download is complete, without using the internet.")
 
-If a download stops, start it again. The files that finished are kept.
+If a download stops, start it again. The files that finished are kept. If it won't finish, see [A voice I downloaded isn't ready offline](problems.md#a-voice-i-downloaded-isnt-ready-offline).
 
 ## Keep everything on your computer
 
 Two switches at the top of **Settings → Voices** do different jobs:
 
-- **On-device only** stops Tellry sending text to any online voice or server. That covers reading, previews, backup voices and saved audio.
-- **Strict offline** stops Tellry downloading voice files by itself. You can still download them yourself.
+| | **On-device only** | **Strict offline** |
+|---|---|---|
+| It stops | Text going to an online voice, a server or a system voice | Voice files downloading by themselves |
+| It covers | Reading, previews, backup voices and saved audio | The voices that run on your computer |
+| You can still | Download voices | Download voices yourself, and use online ones |
+| Choose it if | What you read is private | You pay for data, or want no surprises |
 
 Turn on both if you never want Tellry's voices to use the internet. Opening an online page or PDF still does.
 

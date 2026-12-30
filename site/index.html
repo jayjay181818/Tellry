@@ -3,26 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tellry: read any web page aloud with natural AI voices</title>
-  <meta name="description" content="Tellry is a free, open-source Chrome extension that reads web pages, documents and books aloud and highlights each sentence. Try it on this page. Its free voices run on your own computer.">
+  <title>Tellry: read web pages, PDFs and EPUBs aloud in Chrome</title>
+  <meta name="description" content="Tellry is a free text-to-speech extension for Chrome. It reads web pages, PDFs and EPUBs aloud and highlights each sentence. Free voices work offline, with no account. Try it on this page.">
   <meta name="theme-color" content="#4fb56e">
   <link rel="canonical" href="https://jayjay181818.github.io/Tellry/">
   <link rel="icon" href="tellry.svg" type="image/svg+xml">
   <link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="icon-128.png">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Tellry: read any web page aloud">
-  <meta property="og:description" content="Natural AI voices, sentence highlighting, and voices that run entirely in your browser. Free and open source.">
+  <meta property="og:site_name" content="Tellry">
+  <meta property="og:title" content="Tellry reads web pages, PDFs and EPUBs aloud">
+  <meta property="og:description" content="A free extension for Chrome, with voices that work offline. Open the page and it reads itself to you.">
   <meta property="og:url" content="https://jayjay181818.github.io/Tellry/">
-  <meta property="og:image" content="https://raw.githubusercontent.com/jayjay181818/Tellry/master/docs/social-preview.png">
+  <meta property="og:image" content="https://jayjay181818.github.io/Tellry/social-preview.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta property="og:image:alt" content="Tellry: hear any page. Natural AI voices read web pages aloud, highlighting each sentence.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://raw.githubusercontent.com/jayjay181818/Tellry/master/docs/social-preview.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tellry","description":"A free text-to-speech extension for Chrome that reads web pages, PDFs and EPUBs aloud and highlights each sentence.","url":"https://jayjay181818.github.io/Tellry/","image":"https://jayjay181818.github.io/Tellry/icon-128.png","applicationCategory":"BrowserApplication","operatingSystem":"Chrome 147 or newer, on a computer","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"softwareHelp":"https://jayjay181818.github.io/Tellry/guide/","sameAs":["https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl","https://github.com/jayjay181818/Tellry"]}</script>
   <link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/atkinson-hyperlegible-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="windows.css">
   <link rel="stylesheet" href="home/home.css">
   <script src="light.js"></script>
   <script type="module" src="home/home.js"></script>
@@ -156,15 +158,18 @@
     <div class="ui panel chooser"><h3>Choose a voice</h3>
       <label class="sr" for="voice-search">Search voices</label><input type="search" id="voice-search" placeholder="Search by name or accent" autocomplete="off">
       <div class="voice-list" role="radiogroup" aria-label="Voices">
-        <label class="voice" data-voice="reuben" data-words="british"><input type="radio" name="voice" value="reuben" checked><span><b>Reuben</b><small>UK English · male</small></span><button type="button" class="btn" data-hear="reuben" aria-label="Preview Reuben">Preview</button></label>
-        <label class="voice" data-voice="imogen" data-words="british"><input type="radio" name="voice" value="imogen"><span><b>Imogen</b><small>UK English · female</small></span><button type="button" class="btn" data-hear="imogen" aria-label="Preview Imogen">Preview</button></label>
-        <label class="voice" data-voice="harper" data-words="american"><input type="radio" name="voice" value="harper"><span><b>Harper</b><small>US English · female</small></span><button type="button" class="btn" data-hear="harper" aria-label="Preview Harper">Preview</button></label>
-        <label class="voice" data-voice="russell" data-words="american"><input type="radio" name="voice" value="russell"><span><b>Russell</b><small>US English · male</small></span><button type="button" class="btn" data-hear="russell" aria-label="Preview Russell">Preview</button></label>
-        <label class="voice" data-voice="queen" data-words="storybook"><input type="radio" name="voice" value="queen"><span><b>The Snow Queen</b><small>English · character</small></span><button type="button" class="btn" data-hear="queen" aria-label="Preview The Snow Queen">Preview</button></label>
-        <label class="voice" data-voice="thing" data-words="storybook"><input type="radio" name="voice" value="thing"><span><b>The Thing Under the Stairs</b><small>English · character</small></span><button type="button" class="btn" data-hear="thing" aria-label="Preview The Thing Under the Stairs">Preview</button></label>
+        <label class="voice" data-voice="reuben" data-words="british" data-tellry="Reuben (UK M)"><input type="radio" name="voice" value="reuben" checked><span><b>Reuben</b><small>UK English · male</small></span><button type="button" class="btn" data-hear="reuben" aria-label="Preview Reuben">Preview</button></label>
+        <label class="voice" data-voice="imogen" data-words="british" data-tellry="Imogen (UK F)"><input type="radio" name="voice" value="imogen"><span><b>Imogen</b><small>UK English · female</small></span><button type="button" class="btn" data-hear="imogen" aria-label="Preview Imogen">Preview</button></label>
+        <label class="voice" data-voice="harper" data-words="american" data-tellry="Harper (US F)"><input type="radio" name="voice" value="harper"><span><b>Harper</b><small>US English · female</small></span><button type="button" class="btn" data-hear="harper" aria-label="Preview Harper">Preview</button></label>
+        <label class="voice" data-voice="russell" data-words="american" data-tellry="Russell (US M)"><input type="radio" name="voice" value="russell"><span><b>Russell</b><small>US English · male</small></span><button type="button" class="btn" data-hear="russell" aria-label="Preview Russell">Preview</button></label>
+        <label class="voice" data-voice="queen" data-words="storybook" data-tellry="The Snow Queen (character)"><input type="radio" name="voice" value="queen"><span><b>The Snow Queen</b><small>English · character</small></span><button type="button" class="btn" data-hear="queen" aria-label="Preview The Snow Queen">Preview</button></label>
+        <label class="voice" data-voice="thing" data-words="storybook" data-tellry="The Thing Under the Stairs (character)"><input type="radio" name="voice" value="thing"><span><b>The Thing Under the Stairs</b><small>English · character</small></span><button type="button" class="btn" data-hear="thing" aria-label="Preview The Thing Under the Stairs">Preview</button></label>
         <p hidden>No voices match. Try another word.</p></div>
       <p class="say" id="voice-say" role="status"></p>
       <p class="sub">These six can read this page. Phonon has 42, and Tellry has ten more engines to choose from.</p></div>
+    <details class="use-voice"><summary>Use <span class="voice-short">Reuben</span> in Tellry</summary>
+      <ol><li>In Tellry, open <b>Settings</b>, then <b>Voices</b>, and choose <b>Phonon</b>. It’s free, and it runs on your computer.</li><li>Under <b>Voice</b>, pick <b class="voice-full">Reuben (UK M)</b>.</li></ol>
+      <p><a href="guide/voices.html#use-a-voice-you-heard-on-our-website">More about using these voices</a></p></details>
     <div class="links"><button type="button" class="from" data-from="v0"><i><svg class="i f"><use href="#play"/></svg></i>Read aloud from here</button><a href="guide/voices.html">Every engine compared</a></div>
   </div></aside>
 </section>
@@ -304,7 +309,7 @@
     <label class="sr page-search" for="how-search">Search what Tellry can do</label><input type="search" id="how-search" class="page-search" placeholder="Try “footnotes” or “offline”" autocomplete="off">
     <div class="tasks">
       <div class="group"><h3>Reading a page</h3>
-        <details name="task" data-task="page" data-where="top" data-also="article website start listen"><summary>Hear a whole page</summary>
+        <details name="task" data-task="page" data-where="top" data-also="article website start listen read aloud text to speech tts"><summary>Hear a whole page</summary>
           <ol><li>Click the Tellry icon in the toolbar.</li><li>Press <b>Read this page</b>.</li></ol><p><a href="guide/reading.html">More in the guide</a></p></details>
         <details name="task" data-task="from" data-where="start" data-also="middle skip jump sentence"><summary>Start partway down</summary>
           <ol><li>Press <b>Start from…</b> in the popup.</li><li>Click any sentence. While Tellry is reading, hold <b>Alt</b> and click instead.</li></ol><p><a href="guide/reading.html#start-somewhere-else">More in the guide</a></p></details>
@@ -351,7 +356,7 @@
         <details name="task" data-task="dark" data-where="light" data-also="night theme black"><summary>Use dark mode</summary>
           <ol><li>Tellry follows your browser, so set Chrome to dark and Tellry goes dark too.</li><li>Reader view can be dark by itself: press <b>Text</b>, then set <b>Background</b> to <b>Dark</b>.</li></ol><p><a href="guide/display.html#use-dark-mode">More in the guide</a></p></details></div>
       <div class="group"><h3>Files, books and chats</h3>
-        <details name="task" data-task="pdf" data-where="pdf" data-also="document file paper columns"><summary>Hear a PDF</summary>
+        <details name="task" data-task="pdf" data-where="pdf" data-also="document file paper columns reader"><summary>Hear a PDF</summary>
           <ol><li>Press <b>Open a PDF…</b> in the popup, or right-click a link to one and choose <b>Open PDF in Tellry</b>.</li><li>Press <b>Read aloud</b>.</li></ol><p><a href="guide/documents.html#open-a-file-or-paste-text">More in the guide</a></p></details>
         <details name="task" data-task="file" data-where="pdf" data-also="epub docx markdown txt paste ebook"><summary>Hear an e-book, a Word file or pasted text</summary>
           <ol><li>Press <b>Open file or text…</b> in the popup.</li><li>Choose a file, drop one on the page or paste your text.</li><li>Press <b>Read aloud</b>.</li></ol><p><a href="guide/documents.html#open-a-file-or-paste-text">More in the guide</a></p></details>
@@ -366,13 +371,13 @@
         <details name="task" data-task="email" data-also="gmail outlook mail webmail"><summary>Hear an email</summary>
           <ol><li>Open the message in your browser.</li><li>Press <b>Read this page</b>, or select part of it and choose <b>Read selection aloud</b>.</li></ol><p><a href="guide/chats.html#email">More in the guide</a></p></details></div>
       <div class="group"><h3>Saving and keeping</h3>
-        <details name="task" data-task="mp3" data-where="save" data-also="download audio file podcast export phone"><summary>Save something as an MP3</summary>
+        <details name="task" data-task="mp3" data-where="save" data-also="download audio file podcast export phone pdf web page article text convert"><summary>Save something as an MP3</summary>
           <ol><li>Press <b>Save as audio…</b> in the popup.</li><li>Check the voice, the length and the cost.</li><li>Press <b>Make the MP3</b>.</li></ol><p><a href="guide/save-audio.html#make-an-mp3">More in the guide</a></p></details>
-        <details name="task" data-task="book" data-where="save" data-also="m4b chapters epub"><summary>Make an audiobook</summary>
+        <details name="task" data-task="book" data-where="save" data-also="m4b chapters epub pdf"><summary>Make an audiobook</summary>
           <ol><li>Open the book in reader view and press <b>Save as audio…</b></li><li>Choose numbered MP3s, or one M4B with chapters.</li><li>Press <b>Make audiobook</b>.</li></ol><p><a href="guide/audiobooks.html">More in the guide</a></p></details>
         <details name="task" data-task="library" data-also="bookmark note favourite collection"><summary>Save a page or mark a passage</summary>
           <ol><li>Start reading, then open the side panel.</li><li><b>Save</b> keeps the page and your place. <b>Bookmark</b> marks the current sentence.</li></ol><p><a href="guide/library.html">More in the guide</a></p></details>
-        <details name="task" data-task="offline" data-also="plane train flight wifi download"><summary>Listen without the internet</summary>
+        <details name="task" data-task="offline" data-also="plane train flight wifi download read to me offline voices download voice"><summary>Listen without the internet</summary>
           <ol><li>Open <b>Settings</b>, then <b>Voices</b> and choose <b>Offline voices</b>.</li><li>Pick a voice and press <b>Download now</b>.</li><li>Wait until it says <b>Ready offline</b>.</li></ol><p><a href="guide/offline.html#download-a-voice">More in the guide</a></p></details>
         <details name="task" data-task="newpc" data-also="backup sync transfer settings"><summary>Move to another computer</summary>
           <ol><li>Open <b>Settings</b>, then <b>Backups &amp; sync</b> and press <b>Download backup</b>.</li><li>On the new computer, open the same page and drop the file under <b>Restore</b>.</li></ol><p><a href="guide/backups.html#move-to-another-computer">More in the guide</a></p></details></div>
@@ -406,7 +411,7 @@
 </main>
 
 <footer class="deskwide foot">
-  <p>Tellry is free and open source. The extension has no accounts and no tracking.</p>
+  <p>Tellry is a free, open-source text-to-speech extension for Chrome. It has no accounts and no tracking.</p>
   <nav aria-label="More"><a href="guide/">Guide</a><a href="privacy.html">Privacy policy</a><a href="https://github.com/jayjay181818/Tellry/releases">Releases</a><a href="https://github.com/jayjay181818/Tellry">Source code</a><a href="guide/problems.html#report-a-problem">Report a problem</a></nav>
   <p class="notes">Tellry is based on <a href="https://github.com/swrdfish/Narro">Narro by swrdfish</a>. Its own code has the <a href="https://github.com/jayjay181818/Tellry/blob/master/LICENSE">MIT licence</a>. The libraries, voices and data it uses keep their own, listed in the <a href="https://github.com/jayjay181818/Tellry/blob/master/THIRD_PARTY_NOTICES.md">third-party notices</a>. This page is read by Phonon voices, made by Gradium. Kindle is a trademark of Amazon.com, Inc., which isn’t connected with Tellry.</p>
 </footer>
