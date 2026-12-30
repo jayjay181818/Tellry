@@ -99,6 +99,12 @@ test('Everything on the home page’s list leads to its instructions, and the gu
   }
 });
 
+test('A task whose name has tags in it, or that leads nowhere, isn’t built', () => {
+  const task = (name, href = 'guide/reading.html') => `<details name="task" data-task="page"><summary>${name}</summary><p><a href="${href}">More</a></p></details>`;
+  assert.deepEqual(homeTasks(task('Shortcuts &amp; help')), [{ name: 'Shortcuts & help', also: '', href: 'reading.html' }]);
+  for (const broken of [task('Hear <b>a page</b>'), task('<script>x</script>'), task(''), task('Hear a page', 'https://example.com/')]) assert.throws(() => homeTasks(broken), /each task needs a <summary> of plain text/);
+});
+
 test('When nothing has all of what’s typed, the closest is shown and said to be', () => {
   const { found, close } = guide('kindle dinosaurs');
   assert.ok(close);
