@@ -1,6 +1,6 @@
-# Tellry 4.10.1 — Chrome Web Store submission guide
+# Tellry 4.11.0 — Chrome Web Store submission guide
 
-Compared with 4.10.0, only the version changes in the manifest. This update improves how Tellry handles voice service limits, retries and model changes. Check the final ZIP and dashboard declarations before submitting. The [reviewer notes](REVIEWER_NOTES.md) include checks that need no account or paid service.
+Compared with 4.10.1, the manifest has a new version, `description` and `homepage_url`. Permissions are the same. This update links Settings and Reader view to the guide, asks why when someone removes Tellry, and stops the page scrolling back and forth. The new listing text goes in the same submission. Check the final ZIP and dashboard declarations before submitting. The [reviewer notes](REVIEWER_NOTES.md) include checks that need no account or paid service.
 
 ## Store listing
 
@@ -10,13 +10,9 @@ Compared with 4.10.0, only the version changes in the manifest. This update impr
 
 **Short description**
 
-The store takes this from `description` in `manifest.json`, so it changes only with a new version. 4.11.0 brings:
+The store takes this from `description` in `manifest.json`, so it changes only with a new version.
 
 Read web pages, PDFs and EPUBs aloud with sentence highlighting. Free voices work offline after download. No account needed.
-
-Until then the store shows the one in 4.10.1:
-
-Read the current webpage aloud with natural AI or on-device voices, with sentence highlighting and resume.
 
 **Detailed description** (plain text for the listing; it can change without a new version, but the store reviews it)
 
@@ -129,21 +125,15 @@ Saved titles, URLs, progress, collections, bookmarks and notes stay local. Reade
 - When the browser can’t open a folder, the finished book waits in Tellry’s private browser storage, unencrypted, until the user deletes it under **Files** or seven days pass.
 - Chrome's folder picker grants access to the chosen folder. Tellry checks matching numbered MP3s there before resuming. The user chooses the folder again on reopening. Finished files can include chapter names, title, author and cover art. Numbered MP3s also include a track fingerprint. Cover art stays local. Files remain until the user deletes them.
 
-## To add for the next version
+## Why the declarations stay the same
 
-After someone removes Tellry, Chrome opens [a page on the project's website](https://jayjay181818.github.io/Tellry/goodbye.html) that asks why. `chrome.runtime.setUninstallURL` needs no permission. The address holds only the version number, so the permission justifications and data disclosure stay the same. Put this in the reviewer notes:
-
-> Removing the extension opens an optional feedback page on the project's website. The address contains the extension's version number and no user data. The page has no analytics. It links to a Google Form and to GitHub, and nothing is sent unless the person sends it.
-
-The manifest's `description` and `homepage_url` change too: the new short description above, and Tellry's website instead of its GitHub page. Settings and Reader view gain links to the guide on that website. Add to the reviewer notes:
-
-> The manifest has a clearer description, and its homepage is now the project's website. Settings and Reader view link to the guide there. They are ordinary links with fixed addresses, opened only when someone clicks them.
+After someone removes Tellry, Chrome opens [a page on the project's website](https://jayjay181818.github.io/Tellry/goodbye.html) that asks why. `chrome.runtime.setUninstallURL` needs no permission. The address holds only the version number, so the permission justifications and data disclosure stay the same. The links to the guide have fixed addresses and send nothing until they're clicked.
 
 ## Manual submission checklist
 
 Publishing a GitHub release does not upload or submit anything to the Chrome Web Store.
 
-1. Download `tellry-4.10.1.zip` and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/jayjay181818/Tellry/releases). Compare the ZIP’s SHA-256 and run `gh attestation verify tellry-4.10.1.zip --repo jayjay181818/Tellry --signer-workflow jayjay181818/Tellry/.github/workflows/release.yml --source-ref refs/tags/v4.10.1`. Use the verified ZIP unchanged.
+1. Download `tellry-4.11.0.zip` and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/jayjay181818/Tellry/releases). Compare the ZIP’s SHA-256 and run `gh attestation verify tellry-4.11.0.zip --repo jayjay181818/Tellry --signer-workflow jayjay181818/Tellry/.github/workflows/release.yml --source-ref refs/tags/v4.11.0`. Use the verified ZIP unchanged.
 2. Check that the [public privacy policy](https://jayjay181818.github.io/Tellry/privacy.html) reflects the package. Review the listing, screenshots, permission justifications, disclosures and certifications together.
 3. Upload the verified ZIP as a draft, include the [reviewer notes](REVIEWER_NOTES.md) and submit for review manually.
 
