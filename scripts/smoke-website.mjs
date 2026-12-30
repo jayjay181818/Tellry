@@ -1,5 +1,6 @@
-// Real Chrome: the website's home page reads itself aloud, in light and dark, and asks for nothing
-// but its own files. test/website.test.js checks its words, recordings and links.
+// Real Chrome: the website's home page reads itself aloud, in light and dark, its search finds things,
+// the guide's practice windows work from start to finish, and it asks for nothing but its own files.
+// test/website.test.js checks its words, recordings and links.
 //   node scripts/smoke-website.mjs
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -9,14 +10,14 @@ import puppeteer from 'puppeteer-core';
 import { buildSite } from './build-site.mjs';
 import { chromePath, removeFolder, startServer } from './smoke-kit.mjs';
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.m4b': 'audio/mp4', '.woff2': 'font/woff2' };
 const folder = mkdtempSync(join(tmpdir(), 'tellry-site-'));
 buildSite(folder);
 const pages = {};
 for (const name of readdirSync(folder, { recursive: true })) {
   const path = join(folder, name), address = `/Tellry/${name.replaceAll('\\', '/')}`;
   if (!statSync(path).isFile()) continue;
-  pages[address] = { body: readFileSync(path), type: TYPES[extname(name)] ?? 'application/octet-stream' };
+  pages[address] = { body: readFileSync(path), type: TYPES[extname(name)] ?? 'application/octet-stream', ranges: true }; // as GitHub Pages does
   if (address.endsWith('/index.html')) pages[address.slice(0, -10)] = pages[address];
 }
 const server = await startServer(pages);
@@ -66,7 +67,17 @@ try {
   await page.click('.voice[data-voice="imogen"]');
   await until(page, () => performance.getEntriesByName(new URL('home/voices/imogen.ogg', location.href).href).length);
   await page.click('#player .play');
-  console.log('PASS: it can start from any part of the page, and in another voice.');
+  assert.equal(await page.$eval('.use-voice summary', (el) => el.textContent), 'Use Imogen in Tellry');
+  assert.equal(await page.$eval('.voice-full', (el) => el.textContent), 'Imogen (UK F)');
+  console.log('PASS: it can start from any part of the page, and in another voice, and says how to use that voice in Tellry.');
+
+  await page.type('#how-search', 'pdf to mp3');
+  await until(page, () => document.querySelector('.in-guide a'));
+  assert.equal(await page.$eval('.answer h3', (el) => el.textContent), 'Save something as an MP3');
+  await page.$eval('#how-search', (search) => { search.value = 'reuben'; search.dispatchEvent(new Event('input')); });
+  assert.match(await page.$eval('.found-note', (el) => el.textContent), /the guide has something about it/);
+  assert.equal(await page.$eval('.in-guide a', (el) => el.getAttribute('href')), 'guide/voices.html#use-a-voice-you-heard-on-our-website');
+  console.log('PASS: the home page’s search picks the best match, and finds what only the guide has.');
 
   assert.equal(await isDark(page), false);
   await page.focus('.cord button');
@@ -89,7 +100,35 @@ try {
   assert.ok(Math.abs(clicks[0] - 0.142) < 0.002 && Math.abs(clicks[1] - 0.118) < 0.002);
   console.log('PASS: the cord plays one dark click and one light click, including with reduced motion.');
 
-  for (const address of ['', 'guide/', 'guide/voices.html', 'privacy.html', 'goodbye.html']) {
+  // With the keyboard alone: the thing to press can be reached at each step, and pressing it goes on.
+  for (const name of ['documents', 'offline', 'save-audio', 'audiobooks']) {
+    const other = await open(`guide/${name}.html`);
+    await other.bringToFront();
+    await other.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); // its waits are shorter
+    await until(other, () => document.querySelector('figure.try'));
+    for (const figure of await other.$$('figure.try')) {
+      const height = await figure.evaluate((el) => el.offsetHeight);
+      await figure.$eval('.try-next', (el) => el.focus());
+      for (let n = 0; await figure.$eval('.try-count', (el) => el.textContent !== 'Done'); n++) {
+        assert.ok(n < 12, `${name}: it comes to an end`);
+        const before = await figure.$eval('.try-say', (el) => el.textContent), target = await figure.$('[data-go]');
+        if (target) await target.focus();
+        await other.keyboard.press('Enter');
+        await until(other, (el, text) => el.querySelector('.try-say').textContent !== text, figure, before);
+        assert.ok(await figure.evaluate((el) => el.contains(document.activeElement) && document.activeElement.offsetHeight > 0), `${name}: the keyboard stays with it after “${before}”`);
+        assert.ok(Math.abs(await figure.evaluate((el) => el.offsetHeight) - height) < 30, `${name}: the page below stays still after “${before}”`);
+      }
+      if (await figure.$('[data-line]')) await until(other, () => document.querySelector('[data-line="c4"].on')); // it reads on
+    }
+    if (name === 'audiobooks') {
+      await other.click('[data-from="20.59"]');
+      await until(other, () => { const audio = document.querySelector('.try audio'); return audio.currentTime > 20.6 && !audio.paused && document.querySelector('[data-from="20.59"]').getAttribute('aria-pressed') === 'true'; });
+    }
+    await other.close();
+  }
+  console.log('PASS: the guide’s practice windows can be finished with the keyboard, and play what they say they do.');
+
+  for (const address of ['', 'guide/', 'guide/voices.html', 'guide/documents.html', 'guide/audiobooks.html', 'privacy.html', 'goodbye.html']) {
     const other = await open(address, { width: 320, scheme: 'dark' });
     assert.ok(await other.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${address || 'home'} fits a narrow screen`);
     await other.close();

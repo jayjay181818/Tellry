@@ -1,6 +1,8 @@
 # Make an audiobook
 
-Save a long document as a set of numbered MP3s, or as one M4B file with chapters that audiobook apps understand.
+Turn an EPUB, a PDF or any long document into an audiobook. You can have one M4B file with chapters that audiobook apps understand, or a numbered MP3 for each chapter.
+
+Here's one to hear: [this audiobook](samples/tellry-sample-book.m4b) is what Tellry made of [our sample book](samples/tellry-sample-book.epub), with a free voice. It has three chapters and lasts about a minute.
 
 ## Choose the right format
 
@@ -13,7 +15,9 @@ If your browser can't make the usual sound for an M4B (AAC), Tellry offers MP3 s
 
 ## Make the book
 
-1. Open the book in [Reader view](documents.md) and choose **Save as audio…** in the popup.
+To practise, download [our sample book](samples/tellry-sample-book.epub) and use that. Kindle books can't be saved as audio, and neither can system voices, so pick one of Tellry's own free voices.
+
+1. Open the book in [Reader view](documents.md#open-a-file-or-paste-text) and choose **Save as audio…** in the popup.
 2. Pick one of the two formats above.
 3. Fill in the title and author, and add a cover if you have one.
 4. Press **Choose folder…** and make a new folder for the book.

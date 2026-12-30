@@ -3,10 +3,12 @@
 [The website](https://jayjay181818.github.io/Tellry/) is in `site/`. Merging a change to `site/`, `icons/` or `docs/` into `master` publishes it at once (`.github/workflows/pages.yml`).
 
 - **`index.html`** and `home/` are the home page.
-- **`guide/`** is the guide, in Markdown. The README's [Development](../README.md#development) section covers it.
+- **`guide/`** is the guide, in Markdown. See [The guide](#the-guide).
 - **`privacy.html`** is the privacy policy.
 - **`goodbye.html`** opens when someone removes Tellry. See [uninstall-feedback.md](uninstall-feedback.md).
-- **`style.css`** and `light.js` are shared by every page.
+- **`style.css`** and `light.js` are shared by every page. `windows.css` draws Tellry's own windows, for the home page and the guide's practice windows.
+- **`find.js`** is the search, on the home page and in the guide.
+- **`googlec7f7903c44cfe7d5.html`** shows Google Search Console who runs the website. Leave it there, or the reports stop. See [discoverability.md](discoverability.md).
 
 To look at your changes, run `npm run site:preview` and open <http://localhost:8000>.
 
@@ -36,6 +38,35 @@ The page is text that Tellry's player reads aloud, with copies of Tellry's own w
 Without scripts, the page is still all its words and links. People who ask their computer for less motion get none of the moving parts.
 
 Pulling the cord plays `home/clean-dark.wav` when the light goes out and `home/clean-light.wav` when it comes back on. These short clicks play independently of the voice. Changes from the browser or another tab are silent.
+
+## The guide
+
+`scripts/build-guide.mjs` turns each `.md` file into a page. It stops at a broken link or a missing picture, and names the line.
+
+`contents.json` sets the order, and has these for each page:
+
+| Name | What it's for |
+|---|---|
+| `title` | The title in search results and shared links. Up to 65 letters. The heading on the page itself comes from the `.md` file |
+| `about` | The description under that title, 90 to 170 letters |
+| `campaign` | The label on the page's store links ([store-links.md](store-links.md)). Without it, `tellry_install` |
+| `also` | Other words to find a section by. The section's id comes first, or `""` for the whole page |
+
+**Pictures.** After changing a screen they show, run `node scripts/capture-guide.mjs`.
+
+**Pictures for shared links.** These are in `previews/`. After adding a page, or changing its title, description or first picture, run `node scripts/capture-previews.mjs <page>`.
+
+**Samples.** `scripts/make-samples.mjs` makes the PDFs and the EPUB in `samples/`. `scripts/make-sample-audio.mjs` opens them in the built extension, checks that Tellry reads them properly, and has it make the MP3 and the audiobook with Phonon. The words in them were written for Tellry.
+
+**Practice windows.** A page with a file of the same name in `try/` has windows to practise in, after a numbered list. Each one is a list of scenes. `try/walk.js` explains the parts. Change them when Tellry's own screens change.
+
+## Search
+
+Both searches run in the visitor's browser. What someone types isn't sent or kept.
+
+`find.js` knows different words for the same thing (`SAME`), finds words in their other forms, and forgives a spelling mistake. The guide's search also knows each section by the name it has on the home page's list.
+
+If someone couldn't find something, add what they typed to `test/find.test.js`. If the test fails, add the word to the section's `also` in `contents.json`, or to `data-also` on the home page's list.
 
 ## Changing the words
 

@@ -8,6 +8,14 @@ Find what's happening below. If it isn't here, [report it](#report-a-problem) an
 - Browsers don't let extensions run on their own pages, such as `chrome://` addresses and the Chrome Web Store.
 - For a PDF, choose **Open a PDF…** in the popup.
 
+## There's no sound
+
+1. Look at the player. If it's paused, press play. If it's still getting the voice, give it a minute.
+2. Right-click the tab. If the menu says **Unmute site**, choose it.
+3. Check your computer's volume and which speakers or headphones it's using.
+4. Play a video in another tab. If that's silent too, the problem is with the computer or the browser.
+5. Try another voice. If only one voice is silent, see [The player says my voice couldn't start](#the-player-says-my-voice-couldnt-start).
+
 ## The voice takes a long time to start
 
 The first time you use a voice on your computer, Tellry downloads it. Later readings only need to load it, which takes a few seconds. To download ahead of time, see [Listen offline](offline.md#download-a-voice).

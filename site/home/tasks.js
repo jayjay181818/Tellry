@@ -1,9 +1,10 @@
 // “What would you like to do?”: everything Tellry can do, to search, with the answer beside the list.
-// The page has it all as <details>, which work without this.
+// The page has it all as <details>, which work without this. The guide is searched at the same time, for
+// what isn't on the list.
 import { $, $$, narrow, onResize } from './core.js';
+import { searcher } from '../find.js';
 
 const list = $('.tasks'), answer = $('.answer'), beside = answer.parentNode, search = $('#how-search');
-const letters = (text) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
 const tasks = $$('.group', list).flatMap((group) => $$('details', group).map((details) => {
   const { task, where, also } = details.dataset, name = $('summary', details).textContent, button = document.createElement('button');
@@ -12,14 +13,16 @@ const tasks = $$('.group', list).flatMap((group) => $$('details', group).map((de
   details.replaceWith(button);
   return {
     task, where, name, button, group, steps: $('ol', details), link: $('a', details),
-    has: letters(`${name} ${$('ol', details).textContent} ${also} ${$('h3', group).textContent}`),
+    title: name, page: $('h3', group).textContent, text: $('ol', details).textContent, asked: [], also,
   };
 }));
-const none = document.createElement('p');
-none.className = 'none';
-none.innerHTML = 'Nothing here matches that. Try a single word, or <a href="guide/">search the guide</a>.';
-none.hidden = true;
-list.append(none);
+const find = searcher(tasks);
+const note = document.createElement('p'), others = document.createElement('div');
+note.className = 'found-note';
+note.setAttribute('role', 'status');
+others.className = 'in-guide';
+list.before(note);
+list.after(others);
 
 let current = tasks[0];
 function choose(task) {
@@ -39,17 +42,47 @@ function dock() {
   if (narrow.matches) { if (current.button.nextSibling !== answer) current.button.after(answer); }
   else if (answer.parentNode !== beside) beside.append(answer);
 }
+
+/** Shows what matches, with the best of it chosen, and what else the guide has. */
 function filter() {
-  const wanted = letters(search.value);
-  for (const task of tasks) task.button.hidden = !wanted.every((part) => task.has.some((word) => word.startsWith(part) || (part.length > 3 && word.includes(part))));
-  const found = tasks.filter(({ button }) => !button.hidden), groups = new Set(found.map(({ group }) => group));
+  const typed = search.value.trim(), { found, close } = typed ? find(typed) : { found: tasks, close: false };
+  for (const task of tasks) task.button.hidden = !found.includes(task);
+  const groups = new Set(found.map(({ group }) => group));
   for (const group of $$('.group', list)) group.hidden = !groups.has(group);
   list.classList.toggle('many', groups.size > 1);
-  none.hidden = found.length > 0;
   answer.hidden = narrow.matches && !found.length;
-  if (found.length && !found.includes(current)) choose(found[0]);
+  if (typed && found.length) choose(found[0]);
+  const sections = typed && guide ? guide(typed).found.filter(({ href }) => found[0]?.link.getAttribute('href') !== `guide/${href}`).slice(0, 4) : [];
+  if (found.length) note.textContent = close ? 'Nothing has all of that. These are the closest.' : '';
+  else note.textContent = sections.length ? 'That isn’t on this list, but the guide has something about it.' : 'Nothing matches that. Try a single word.';
+  drawGuide(sections);
 }
-search.oninput = filter;
+function drawGuide(sections) {
+  others.replaceChildren();
+  if (!sections.length) return;
+  const heading = document.createElement('h3'), links = document.createElement('ul');
+  heading.textContent = 'In the guide';
+  for (const { title, page, href } of sections) {
+    const item = document.createElement('li'), link = document.createElement('a');
+    link.href = `guide/${href}`;
+    link.textContent = title;
+    item.append(link);
+    if (page !== title) item.append(` in ${page}`);
+    links.append(item);
+  }
+  others.append(heading, links);
+}
+
+let guide = null, asked = false;
+/** Fetches what the guide's search looks through, once someone goes to search. The list works without it. */
+function fetchGuide() {
+  if (asked) return;
+  asked = true;
+  fetch('guide/search.json').then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+    .then((sections) => { guide = searcher(sections); filter(); }, () => { asked = false; });
+}
+search.onfocus = fetchGuide;
+search.oninput = () => { fetchGuide(); filter(); };
 list.addEventListener('click', (event) => {
   const task = tasks.find(({ button }) => button === event.target.closest('[data-task]'));
   if (task) choose(task);

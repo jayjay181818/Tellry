@@ -52,6 +52,8 @@ Turn on **Switch voices by sentence** in **Settings → Reading → Multilingual
 
 Choose a voice and pronunciations for each of the 16 languages under **Voices and pronunciation by language**. **Listen locally** plays a sample before you save. Very short sentences can be mistaken for another language.
 
+Tellry reads the words as they're written. It doesn't translate them.
+
 ## Pause for other sounds
 
 Turn on **Pause when another tab starts playing audio** in **Settings → Reading** to stop for a video or a call. Press play to carry on.

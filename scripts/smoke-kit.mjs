@@ -101,7 +101,14 @@ export function startServer(pages = {}, { speechAnswer = null, speechDelay = 0 }
     }
     const page = pages[path];
     // A page may be given `delay` (ms) before it's sent, as a slow site's would be.
-    const send = () => res.writeHead(200, { 'content-type': page.type || 'text/html; charset=utf-8', ...(page.headers || {}) }).end(page.body);
+    // With `ranges`, part of it can be asked for, as Chrome does to start a recording partway through.
+    const send = () => {
+      const headers = { 'content-type': page.type || 'text/html; charset=utf-8', ...(page.headers || {}) };
+      const [, from, to] = (page.ranges && /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '')) || [];
+      if (!from) return res.writeHead(200, headers).end(page.body);
+      const last = Math.min(to ? Number(to) : Infinity, page.body.length - 1);
+      return res.writeHead(206, { ...headers, 'accept-ranges': 'bytes', 'content-range': `bytes ${from}-${last}/${page.body.length}` }).end(page.body.subarray(Number(from), last + 1));
+    };
     if (page) return page.delay ? setTimeout(send, page.delay) : send();
     res.writeHead(404, cors).end();
   });
