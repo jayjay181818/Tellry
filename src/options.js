@@ -23,6 +23,7 @@ import { setUpLanguages } from './language-controls.js';
 import { setUpOcrLanguage } from './ocr-language.js';
 import { setUpReadingProfiles } from './reading-profiles.js';
 import { setUpSettingsSearch } from './settings-search.js';
+import { addSectionHelp } from './help-links.js';
 import { testSpeech, hideKey } from './engines.js';
 import { watchForNewDay } from './new-day.js';
 import { parseVoiceList, isBlend, otherBlendStyle, serverVoice } from './local-server.js';
@@ -154,6 +155,10 @@ function showSection(id, { updateHash = true } = {}) {
       setStatus(`Couldn't show ${section.label}: ${error.message}`, true);
     }
   }
+  // At once, and again when the settings have loaded: Fallbacks draws its heading only then.
+  const help = () => addSectionHelp(document.getElementById(`section-${section.id}`), section.id);
+  help();
+  settingsReady.then(help);
   if (updateHash && location.hash !== `#${section.id}`) history.replaceState(null, '', `#${section.id}`);
 }
 

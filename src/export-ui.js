@@ -10,6 +10,7 @@ import { makeBook, artwork, reviewBook } from './audiobook.js';
 import { bookStore } from './book-store.js';
 import { createMessageExportClient } from './export-client.js';
 import { SERVER_GUIDANCE } from './server-transport.js';
+import { KOKORO_VOICES, PHONON_VOICES, SUPERTONIC_VOICES } from './settings.js';
 
 /** Set by the popup's button: the tab to quote ({ tabId, title }), in chrome.storage.session. */
 export const EXPORT_REQUEST_KEY = 'exportRequest';
@@ -30,6 +31,9 @@ const ENGINES = {
   openai: 'OpenAI', elevenlabs: 'ElevenLabs', openrouter: 'OpenRouter', localServer: 'Your server', gemini: 'Google Gemini',
   kokoro: 'Kokoro', phonon: 'Phonon', piper: 'Piper', supertonic: 'Supertonic', kitten: 'Kitten TTS', system: 'System voice',
 };
+
+// The voices whose saved name is a code, such as af_heart.
+const VOICES = { kokoro: KOKORO_VOICES, phonon: PHONON_VOICES, supertonic: SUPERTONIC_VOICES };
 
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -935,7 +939,7 @@ export async function setUpExport({
     if (shown && quote.supported) {
       const cost = costWords(estimate());
       const row = (term, ...value) => el('div', {}, el('dt', { textContent: term }), el('dd', {}, ...value));
-      const voice = source.multilingual ? 'Kitten Mini · multilingual' : [ENGINES[quote.engine] ?? quote.engine, quote.model].filter(Boolean).join(' · ');
+      const voice = source.multilingual ? 'Kitten Mini · multilingual' : [ENGINES[quote.engine] ?? quote.engine, VOICES[quote.engine]?.[quote.model] ?? quote.model].filter(Boolean).join(' · ');
       const text = quote.characters != null
         ? `${quote.characters.toLocaleString('en')} characters${quote.clips ? `, in ${quote.clips} part${quote.clips === 1 ? '' : 's'}` : ''}` : null;
       facts.replaceChildren(...[

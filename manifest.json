@@ -3,8 +3,8 @@
   "name": "Tellry",
   "short_name": "Tellry",
   "version": "4.10.1",
-  "description": "Read the current webpage aloud with natural AI or on-device voices, with sentence highlighting and resume.",
-  "homepage_url": "https://github.com/jayjay181818/Tellry",
+  "description": "Read web pages, PDFs and EPUBs aloud with sentence highlighting. Free voices work offline after download. No account needed.",
+  "homepage_url": "https://jayjay181818.github.io/Tellry/",
   "minimum_chrome_version": "147",
   "permissions": [
     "storage",

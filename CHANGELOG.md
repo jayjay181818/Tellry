@@ -7,6 +7,9 @@ explains the fork's changes in more depth.
 ## Unreleased
 
 - The page no longer scrolls up and straight back down when the highlight has run a little ahead of the voice. The highlight still goes back to the sentence being read. The page goes back with it only if the voice is more than five seconds from catching up. Thanks to @Bhavy169, who found this in [#89](https://github.com/jayjay181818/Tellry/pull/89).
+- Each section of **Settings** links to its part of [the guide](https://jayjay181818.github.io/Tellry/guide/). So do the note about scanned pages in Reader view and the note about browsers that can't open a folder for an audiobook. If a settings search finds nothing, it offers the guide instead. These are ordinary links. Nothing is loaded until you click one, and Tellry doesn't pass on what you typed or were reading.
+- **Save as audio** shows a downloaded voice by name, such as "Phonon · Reuben (UK M)", instead of its code.
+- Chrome's extensions page and the Chrome Web Store describe Tellry in clearer words, and **Extension website** opens [Tellry's own site](https://jayjay181818.github.io/Tellry/).
 - After you remove Tellry, Chrome opens a short page that asks why and suggests fixes. You don't have to answer, and you can do it anonymously. Tellry sends nothing about you or what you read. No new permissions. The [privacy policy](https://jayjay181818.github.io/Tellry/privacy.html#uninstall) has the details.
 
 ## 4.10.1 (23 December 2026)

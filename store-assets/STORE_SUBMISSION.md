@@ -6,14 +6,26 @@ Compared with 4.10.0, only the version changes in the manifest. This update impr
 
 **Category:** Productivity (Accessibility is also a reasonable alternative)
 
+**Homepage URL:** `https://jayjay181818.github.io/Tellry/` (the home page, where people can hear Tellry before they add it)
+
 **Short description**
+
+The store takes this from `description` in `manifest.json`, so it changes only with a new version. 4.11.0 brings:
+
+Read web pages, PDFs and EPUBs aloud with sentence highlighting. Free voices work offline after download. No account needed.
+
+Until then the store shows the one in 4.10.1:
 
 Read the current webpage aloud with natural AI or on-device voices, with sentence highlighting and resume.
 
-**Detailed description** (plain text for the listing)
+**Detailed description** (plain text for the listing; it can change without a new version, but the store reviews it)
 
 ```text
-Tellry reads text aloud and highlights the current sentence on supported pages. Click the toolbar icon and choose Read this page, or select a passage to hear just that part. You can choose to remember where you stopped. Tellry saves recent titles, addresses and positions on this device. Turn this off or clear history in Reading settings.
+Tellry is a free text-to-speech extension for Chrome. It reads web pages, PDFs, EPUBs and other documents aloud and highlights each sentence as you listen. The free voices work offline once they have downloaded, and you don’t need an account.
+
+Hear it before you install: https://jayjay181818.github.io/Tellry/
+
+Click the toolbar icon and choose Read this page, or select a passage to hear just that part. You can choose to remember where you stopped. Tellry saves recent titles, addresses and positions on this device. Turn this off or clear history in Reading settings.
 
 Follow along at your own pace
 
@@ -21,13 +33,13 @@ Use the small player to pause, change speed or jump to another paragraph. Open t
 
 Comments under an article are skipped when the page marks them clearly. Turn this off in Reading settings to hear them.
 
-Read your documents
+Read PDFs, EPUBs and other documents
 
-Open an article or a document in Reader view and adjust the font, spacing and line length. Tellry can recognise text in scanned pages on your computer. You can also listen to an open Google Doc without saving a separate file.
+Open a PDF, EPUB, Word (.docx), Markdown, HTML or text file in Reader view, or paste your own text. Adjust the font, spacing and line length, and choose a dyslexia-friendly typeface if it helps. Tellry can recognise text in scanned pages on your computer. You can also listen to an open Google Doc without saving a separate file.
 
 Choose how you listen
 
-The default voice runs in your browser. Once the model is cached, it can read offline. You don’t need a Tellry account. Phonon adds 42 more English voices that run in your browser, using your graphics card when it can. Downloaded voices prepare audio ahead of you, and you choose how far. You can also add pauses between sentences, paragraphs and table rows.
+The default voice runs in your browser. Once the model is cached, it can read offline. Phonon adds 42 more English voices that run in your browser, using your graphics card when it can. Downloaded voices prepare audio ahead of you, and you choose how far. You can also add pauses between sentences, paragraphs and table rows.
 
 You can also use a system voice, connect a cloud provider with your own API key, or choose a speech server. Online voices and servers receive the text they speak, including any messages or recognised text you ask them to read. Cloud providers may charge for speech. You can check estimated spending and set a monthly limit in settings.
 
@@ -53,11 +65,12 @@ Tellry is free and open source. It is an independent fork of Narro by swrdfish.
 
 The Tellry extension has no analytics or tracking. The Chrome Web Store gives the developer aggregate reports on listing visits, referrals and installs. These reports do not include what you read or how you use Tellry.
 
+Guide: https://jayjay181818.github.io/Tellry/guide/
 Privacy policy: https://jayjay181818.github.io/Tellry/privacy.html
 Source code and licences: https://github.com/jayjay181818/Tellry/releases
 ```
 
-For links **to** this listing, use the [store link guide](../docs/store-links.md). Keep the privacy, support and source links **on** the listing untagged.
+For links **to** this listing, use the [store link guide](../docs/store-links.md). Keep the website, guide, privacy, support and source links **on** the listing untagged.
 
 ## Assets to upload
 
@@ -121,6 +134,10 @@ Saved titles, URLs, progress, collections, bookmarks and notes stay local. Reade
 After someone removes Tellry, Chrome opens [a page on the project's website](https://jayjay181818.github.io/Tellry/goodbye.html) that asks why. `chrome.runtime.setUninstallURL` needs no permission. The address holds only the version number, so the permission justifications and data disclosure stay the same. Put this in the reviewer notes:
 
 > Removing the extension opens an optional feedback page on the project's website. The address contains the extension's version number and no user data. The page has no analytics. It links to a Google Form and to GitHub, and nothing is sent unless the person sends it.
+
+The manifest's `description` and `homepage_url` change too: the new short description above, and Tellry's website instead of its GitHub page. Settings and Reader view gain links to the guide on that website. Add to the reviewer notes:
+
+> The manifest has a clearer description, and its homepage is now the project's website. Settings and Reader view link to the guide there. They are ordinary links with fixed addresses, opened only when someone clicks them.
 
 ## Manual submission checklist
 

@@ -61,6 +61,7 @@ export function setUpSettingsSearch(doc, sections, open) {
   const input = dialog.querySelector('input');
   const results = dialog.querySelector('.search-results');
   const count = dialog.querySelector('[role=status]');
+  const guide = dialog.querySelector('#search-guide');
   function jump(item) {
     dialog.close();
     open(item.id);
@@ -90,6 +91,7 @@ export function setUpSettingsSearch(doc, sections, open) {
     }));
     results.scrollTop = 0;
     count.textContent = matches.length ? matches.length + (matches.length === 1 ? ' result' : ' results') : 'No matches. Try a shorter search.';
+    guide.hidden = matches.length > 0;
   }
   trigger.onclick = () => {
     input.value = '';

@@ -400,6 +400,19 @@ test("from the popup's button: the page's quote, its cost, and nothing made unti
   assert.equal(p.window.document.activeElement, p.$('#export-title'));
 });
 
+test('a downloaded voice goes by its name, not the code it is saved under', async () => {
+  const free = (engine, model) => ({ quote: { ...FREE, engine, model } });
+  const fake = fakeClient({ quotes: [free('phonon', 'CF0NgaMwHMMrHZn0'), free('kokoro', 'af_heart'), free('kokoro', 'af_new'), free('localServer', 'kokoro')] });
+  const p = await page({ fake });
+  const seen = [];
+  for (let i = 0; i < 4; i++) {
+    await p.api.requestQuote({ tabId: 1 });
+    seen.push(p.view().facts[0][1]);
+  }
+  assert.deepEqual(seen.slice(0, 3), ['Phonon · Reuben (UK M)', 'Kokoro · Heart (US F)', 'Kokoro · af_new'], 'a voice Tellry has no name for keeps its code');
+  assert.match(seen[3], / · kokoro$/, "a server's model keeps its own name");
+});
+
 test('free, under a cent, unknown, and a voice that cannot export', async () => {
   const fake = fakeClient({ quotes: [{ quote: FREE }, { quote: TINY }, { quote: UNKNOWN }, { quote: SYSTEM }] });
   const p = await page({ fake });
