@@ -3,8 +3,8 @@
 // sentence can play as soon as its own part of the file is here. docs/website.md says how they're made.
 import { $, $$, state } from './core.js';
 
-/** The voices in the list on the page: { reuben: { name, about }, … } */
-export const voices = Object.fromEntries($$('.voice').map((row) => [row.dataset.voice, { name: $('b', row).textContent, about: $('small', row).textContent }]));
+/** The voices in the list on the page: { reuben: { name, about, tellry }, … }. `tellry` is what the extension calls it. */
+export const voices = Object.fromEntries($$('.voice').map((row) => [row.dataset.voice, { name: $('b', row).textContent, about: $('small', row).textContent, tellry: row.dataset.tellry }]));
 
 const held = {}; // by voice: { times, ready, sound }
 const file = (name) => `home/voices/${name}`;

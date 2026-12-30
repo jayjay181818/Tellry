@@ -308,12 +308,13 @@ npm run site:preview   # preview the website and its guide (site/) at http://loc
 ```
 
 The home page reads itself aloud from recordings, so a changed sentence has to be recorded again.
-[docs/website.md](docs/website.md) explains how.
+[docs/website.md](docs/website.md) explains how, and covers the search, the samples and the practice
+windows.
 
 The guide is Markdown in `site/guide/`, so you can edit a page on GitHub or here. `contents.json`
-sets the order. The build stops at a broken link or a missing picture, and names the line. To
-retake its pictures after changing a screen, run `node scripts/capture-guide.mjs`. When a version is
-released, search `site/guide/` for the old and new version numbers (such as `4.8` and `4.9`): remove
+sets the order and how each page looks in search results. The build stops at a broken link or a
+missing picture, and names the line. To retake its pictures after changing a screen, run
+`node scripts/capture-guide.mjs`. When a version is released, search `site/guide/` for the old and new version numbers (such as `4.8` and `4.9`): remove
 the **New in** labels for what's now out, and update the notes that name a version.
 
 The `scripts/smoke-*.mjs` files check the built extension in a real browser, for example

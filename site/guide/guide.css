@@ -36,6 +36,18 @@
 .results mark { background: none; color: var(--ink); font-weight: 700; }
 .found { margin: 4px 10px 6px; font-size: 14px; color: var(--muted); }
 
+/* --- For someone who hasn't got Tellry yet --- */
+
+/* Phones can't add it, so it's left out of the header there. */
+.top nav .get { padding: 7px 15px; border-radius: 10px; background: var(--solid); color: var(--solid-fg); font-weight: 700; }
+.top nav .get:hover { background: var(--solid-hover); text-decoration: none; }
+.new-here { margin: 56px 0 0; padding: 22px 24px 20px; border-radius: 10px; background: var(--desk); }
+.new-here h2 { margin: 0 0 6px; }
+.new-here p { margin: 0 0 16px; }
+.new-here .button { border-color: transparent; }
+.new-here .fine { margin: 0; color: inherit; }
+.new-here + .turn { margin-top: 36px; }
+
 /* --- The page --- */
 
 .guide main { min-width: 0; }
@@ -96,4 +108,5 @@
   .guide figure { padding: 14px 14px 12px; }
   .guide article h2 { margin-top: 42px; }
 }
-@media print { .side, .turn, .edit, .anchor { display: none; } .guide { display: block; width: auto; } }
+@media (max-width: 760px) { .top nav a:not(.keep, .get) { display: none; } }
+@media print { .side, .new-here, .turn, .edit, .anchor { display: none; } .guide { display: block; width: auto; } }

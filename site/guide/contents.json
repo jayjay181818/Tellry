@@ -1,8 +1,58 @@
 [
-  { "title": "Get started", "pages": ["index", "install", "voices", "offline"] },
-  { "title": "Listen", "pages": ["reading", "sound", "display", "shortcuts", "library"] },
-  { "title": "What Tellry can read", "pages": ["documents", "docs-and-kindle", "chats"] },
-  { "title": "Save audio", "pages": ["save-audio", "audiobooks"] },
-  { "title": "Set up", "pages": ["keys-and-costs", "backups", "servers"] },
-  { "title": "Help", "pages": ["problems"] }
+  {
+    "title": "Get started",
+    "pages": [
+      { "page": "index", "title": "Tellry guide: have web pages read aloud in Chrome", "about": "How to set up Tellry, the free text-to-speech extension for Chrome, hear your first page, and find everything else it can do." },
+      { "page": "install", "title": "Install Tellry, the free read-aloud extension for Chrome", "about": "Add Tellry to Chrome from the Web Store, or load it yourself in Edge or Brave. Free, with no account to make." },
+      { "page": "voices", "title": "Free and paid text-to-speech voices for Chrome · Tellry", "about": "Compare Tellry’s free voices, which run on your computer, with paid ones from OpenAI, ElevenLabs and Google Gemini. The free ones include Kokoro and Phonon.",
+        "also": {"pick-an-engine": "kokoro, phonon, piper, supertonic, kitten, openai, elevenlabs, gemini, openrouter", "use-a-voice-you-heard-on-our-website": "reuben, imogen, harper, russell, snow queen, thing under the stairs, demo voice"} },
+      { "page": "offline", "title": "Offline text to speech in Chrome with free voices · Tellry", "about": "Download a free voice and Chrome can read to you with no internet. The steps, how big each voice is, and how to keep everything you read on your computer.", "campaign": "tellry_offline_ai_voices",
+        "also": {"": "read to me without internet, speech without internet", "download-a-voice": "offline voices, voice won't download, stuck downloading", "keep-everything-on-your-computer": "privacy, private, is my data safe"} }
+    ]
+  },
+  {
+    "title": "Listen",
+    "pages": [
+      { "page": "reading", "title": "Read web pages aloud in Chrome · Tellry", "about": "Have a whole article read aloud, start from any sentence, hear only a selection, queue several pages or set a sleep timer.", "campaign": "tellry_text_to_speech",
+        "also": {"": "read aloud, read out loud, text to speech, tts, listen to an article", "read-only-a-selection": "read selected text, read highlighted text"} },
+      { "page": "sound", "title": "Change reading speed, pronunciation and pauses · Tellry", "about": "Fix how a name is said, skip links, footnotes and comments, set the speed and pauses, and read pages in more than one language.", "campaign": "tellry_text_to_speech" },
+      { "page": "display", "title": "Highlight text as it’s read aloud in Chrome · Tellry", "about": "Highlight each sentence or word as it’s spoken, fade the rest of the page, show a reading ruler, move the player or use dark mode.", "campaign": "tellry_accessibility" },
+      { "page": "shortcuts", "title": "Keyboard shortcuts for reading aloud in Chrome · Tellry", "about": "Play, pause, skip a sentence or paragraph and change speed from the keyboard, and choose keys of your own." },
+      { "page": "library", "title": "Save articles and bookmark passages to hear later · Tellry", "about": "Keep your place in long reads, bookmark a sentence with a note, and save documents to hear offline. It all stays on your computer." }
+    ]
+  },
+  {
+    "title": "What Tellry can read",
+    "pages": [
+      { "page": "documents", "title": "Read PDFs and scanned documents aloud in Chrome · Tellry", "about": "Open a PDF, EPUB or Word file and hear it read aloud. For a scan with no text in it, Tellry recognises the words on your computer first. With samples to try.", "campaign": "tellry_document_reading",
+        "also": {"open-a-file-or-paste-text": "open a pdf, read a pdf aloud, epub reader, word document", "read-a-scan-or-a-picture": "ocr, scanned pdf, no words to copy"} },
+      { "page": "docs-and-kindle", "title": "Read Google Docs and Kindle books aloud in Chrome · Tellry", "about": "Hear a Google Doc without downloading it, or a book in Kindle Cloud Reader with the pages turned for you.", "campaign": "tellry_document_reading" },
+      { "page": "chats", "title": "Hear ChatGPT, Claude and Gemini replies read aloud · Tellry", "about": "Read the latest AI reply or Discord message aloud, hear new replies as they arrive, and give each side of the chat its own voice.", "campaign": "tellry_text_to_speech" }
+    ]
+  },
+  {
+    "title": "Save audio",
+    "pages": [
+      { "page": "save-audio", "title": "Save a PDF or web article as an MP3 in Chrome · Tellry", "about": "Turn a web page, PDF or other document into an MP3 with a free voice. You see the length and the cost before it’s made. With a sample to hear.", "campaign": "tellry_audiobook_creation",
+        "also": {"make-an-mp3": "pdf to mp3, convert pdf to audio, text to mp3, web page to mp3, download audio"} },
+      { "page": "audiobooks", "title": "Turn an EPUB into an M4B audiobook with chapters · Tellry", "about": "Make an audiobook from an EPUB, PDF or other document: one M4B with chapter markers, or a numbered MP3 for each chapter. Free, with a sample book to try.", "campaign": "tellry_audiobook_creation",
+        "also": {"make-the-book": "epub to audiobook, epub to m4b, ebook to mp3, pdf to audiobook"} }
+    ]
+  },
+  {
+    "title": "Set up",
+    "pages": [
+      { "page": "keys-and-costs", "title": "What OpenAI, ElevenLabs and Gemini voices cost in Tellry", "about": "Add your own API key, see what each voice has cost and set a monthly limit. Tellry is free, and so are the voices on your computer.",
+        "also": {"": "how much does it cost, price, is it free"} },
+      { "page": "backups", "title": "Back up Tellry or move it to another computer", "about": "Download a backup of your preferences, restore it on another computer, or keep two in step through Chrome sync." },
+      { "page": "servers", "title": "Use your own text-to-speech server in Chrome · Tellry", "about": "Connect Tellry to Kokoro-FastAPI, LocalAI or any server that offers OpenAI’s speech address, and blend voices." }
+    ]
+  },
+  {
+    "title": "Help",
+    "pages": [
+      { "page": "problems", "title": "Read aloud not working? Fix a problem with Tellry", "about": "What to do when there’s no sound, nothing happens, a voice is slow or won’t start, or Tellry reads the wrong part of the page.",
+        "also": {"theres-no-sound": "no sound, no audio, can't hear anything, silent"} }
+    ]
+  }
 ]

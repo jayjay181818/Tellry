@@ -80,12 +80,19 @@ test('what the page says about Tellry is true of the extension', () => {
   for (const row of all('.voice')) {
     const name = PHONON_VOICES[voices[row.dataset.voice]];
     assert.ok(name?.startsWith(`${text(row.querySelector('b'))} (`), `${row.dataset.voice} is ${name}`);
+    assert.equal(row.dataset.tellry, name, 'what to pick in Tellry to use it');
+    assert.ok(read('site/guide/voices.md').includes(`| ${text(row.querySelector('b'))} | ${name} |`), `${name} is in the guide`);
   }
   assert.equal(all('.voice').length, 6);
   const engines = new Set([...read('src/options.html').matchAll(/class="engine" data-engine="(\w+)"/g)].map((match) => match[1]));
   assert.equal(engines.size, 11);
   assert.match(page, /Tellry has ten more engines/);
-  assert.ok(page.includes(`Needs Chrome ${JSON.parse(read('manifest.json')).minimum_chrome_version} or newer`));
+  const newEnough = `Chrome ${JSON.parse(read('manifest.json')).minimum_chrome_version} or newer`;
+  assert.ok(page.includes(`Needs ${newEnough}`));
+  assert.ok(read('scripts/build-guide.mjs').includes(`Needs ${newEnough}`));
+  const described = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
+  assert.ok(described.operatingSystem.startsWith(newEnough));
+  assert.equal(described.offers.price, '0');
   assert.deepEqual(COLOURS, SENTENCE_STYLES);
   assert.ok(read('site/style.css').includes(`--accent: ${ACCENTS.green.base};`));
 });
@@ -98,6 +105,12 @@ test('Tellry leaves out of this page what the page says it leaves out', () => {
   assert.match(kept, /It is forty minutes slow/);
   assert.doesNotMatch(kept, /Puzzles|Subscribe/);
   assert.ok(isCommentSection(sample.querySelector('.comments')));
+});
+
+test('Google can tell whose website it is', () => {
+  // Search Console asks for this file for as long as the website is in it. It says nothing about visitors.
+  const name = 'googlec7f7903c44cfe7d5.html';
+  assert.equal(read(`site/${name}`), `google-site-verification: ${name}`);
 });
 
 test('nothing on the website comes from another site', () => {

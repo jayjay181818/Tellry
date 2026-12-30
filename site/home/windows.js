@@ -57,7 +57,7 @@ $('#voice-search').oninput = (event) => {
   $('.voice-list p').hidden = found > 0;
 };
 function drawVoices() {
-  const talking = state.sampled || state.cur?.by, { name, about } = voices[state.voice];
+  const talking = state.sampled || state.cur?.by, { name, about, tellry } = voices[state.voice];
   for (const row of $$('.voice')) {
     const { voice } = row.dataset, heard = state.sampled === voice, button = $('.btn', row);
     row.classList.toggle('live', voice === talking);
@@ -68,6 +68,8 @@ function drawVoices() {
   $('.door').classList.toggle('live', talking === 'thing');
   $('.voice-name').textContent = name;
   $('.voice-detail').textContent = `Phonon · ${about}`;
+  $('.voice-short').textContent = name.replace(/^The /, 'the ');
+  $('.voice-full').textContent = tellry;
 }
 onDraw(drawVoices);
 
