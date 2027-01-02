@@ -163,10 +163,13 @@ export function bookCheckpoints({ storage = navigator.storage, locks = navigator
             }
             catch { throw invalid(); }
           },
+          // Resolves with a way to take the marker back, for a request refused unmade. A marker an
+          // earlier run left is kept: that run's request may still have been charged.
           async mark(index) {
             if (index !== state.saved) throw changed();
             await write(folder, index, { key, index, pending: crypto.randomUUID(),
               ...(state.sourceKey && state.sourceKey !== key && { sourceKey: state.sourceKey }) });
+            return async () => { if (!state.pending) await folder.removeEntry(String(index)); };
           },
           async save(index, samples, ms) {
             if (index !== state.saved || !(samples instanceof Float32Array) || !samples.length) throw invalid();

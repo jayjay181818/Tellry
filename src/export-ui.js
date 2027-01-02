@@ -501,7 +501,7 @@ export async function setUpExport({
         (done.cleanupPending ? ' Some temporary audio could not be removed yet.' : ''));
     } catch (error) {
       report('Stopped. ' + (controller.signal.aborted ? (from.m4b ? 'The M4B was cancelled.' : download ? 'The audiobook was cancelled.' : 'Finished chapters are in your folder.') : error.message) +
-        ' Review saved progress before resuming. An interrupted request may have been charged.');
+        ' Review a new quote to resume. It will say if a request may have been charged.');
     } finally {
       // An incomplete file that can't be deleted now is removed with the expired books.
       await held?.close(!!done).catch(() => {});

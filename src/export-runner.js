@@ -39,6 +39,7 @@ const unsaved = (clips, saved = 0) => ({
  * makeEncoder() → a new MP3 encoder (workerEncoder). decode(blob) → samples at sampleRate.
  * getClip(job, text, signal, choice, mark, onWait) → the clip, bought once at most. Await mark(), when
  *   supplied, before a potentially billed request. Replay uses no provider, budget or usage calls.
+ *   mark() resolves with a function that takes the marker back: for when nothing sent was billed.
  *   Call onWait() when waiting for the service to take requests again.
  * beforeClip(exportId, job, { index, total, text, newBlock }): optional, a check before each clip,
  *   ahead of getClip; rejecting stops the export with the rejection's code.
