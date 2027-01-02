@@ -2,7 +2,7 @@ import { chatSettings } from './chat-prefs.js';
 import { IN_BROWSER_ENGINES, requireRemoteSpeech } from './on-device.js';
 import { aheadWindow, playbackSettings } from './playback-settings.js';
 // Offscreen document: synthesizes and plays audio. Driven by the background service worker.
-import { synthesize, cacheKey, providerWordTimings, clipAlignment, cancelLocalSpeech, hideKey, turnedAway } from './engines.js';
+import { synthesize, cacheKey, providerWordTimings, clipAlignment, cancelLocalSpeech, hideKey, refusedUnmade, turnedAway } from './engines.js';
 import { previewText, previewKey, safeSampleUrl } from './previews.js';
 import { failureReason } from './fallback.js';
 import { recognizeKindle, cancelKindle } from './kindle-ocr.js';
@@ -827,18 +827,26 @@ async function exportClip(receipt, text, signal, choice, mark, onWait) {
   let settings = await permission();
   // Cache hits and refusals incur no new charge. Commit the marker before
   // sending anything that may be billed, including an unpriced request.
-  if (mark && receipt.billing !== 'none') {
-    await mark();
-    signal.throwIfAborted();
-  }
+  const unmark = mark && receipt.billing !== 'none' ? await mark() : null;
   let allowed = true; // for the first try; each one after a wait needs leave of its own
+  let owed = false; // whether anything sent may have been billed
   try {
+    signal.throwIfAborted();
     return await synthesizeCounted((_, passage, options) => waitOutLimits(async () => {
       if (!allowed) settings = await permission();
       allowed = false;
-      return synthesize(settings, passage, { ...options, singleAttempt: true });
+      const before = owed;
+      owed = true;
+      try {
+        return await synthesize(settings, passage, { ...options, singleAttempt: true });
+      } catch (error) {
+        if (refusedUnmade(error)) owed = before;
+        throw error;
+      }
     }, { signal, onWait }), settings, text, { signal, measure: clipMs, report, waitForMeasurement: true });
   } catch (error) {
+    // Every request was refused unmade, so there's no charge to warn of. If this fails, the warning stays.
+    if (!owed) await unmark?.().catch(() => {});
     const code = error.code ?? (turnedAway(error) ? 'rate-limit' : undefined);
     throw Object.assign(new Error(hideKey(error.message, settings)), { code });
   }

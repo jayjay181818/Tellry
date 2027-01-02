@@ -115,12 +115,16 @@ async function request(url, init, label, options = {}) {
 // try only (an export's clip, which the export itself retries or stops on).
 const retryIfUnbilled = (error) => error.retryable === true && error.status === 429;
 /**
- * Whether a service plainly turned a request away at a limit that soon passes: no audio was made and
- * nothing is owed, so an export can wait and ask again (export-waits.js). Not a used-up quota or a day's
- * limit, nor anything that may have been billed.
+ * Whether a service plainly refused a request at one of its limits (a minute's, a day's, the credit
+ * left): no audio was made and nothing is owed.
  */
-export const turnedAway = (error) => error?.retryable === true && !error.cancelled && !error.responseStarted
+export const refusedUnmade = (error) => !!error && !error.cancelled && !error.responseStarted
   && error.billedMs === undefined && (error.status === 429 || error.code === 'rate-limit');
+/**
+ * Whether that limit soon passes, so an export can wait and ask again (export-waits.js). Not a used-up
+ * quota or a day's limit.
+ */
+export const turnedAway = (error) => refusedUnmade(error) && error.retryable === true;
 const mayHaveBeenBilled = (error) => !error.cancelled && !(error.status >= 400 && error.status < 500);
 
 // `signal`: lets the caller cancel (a stopped reading, the Test button, an export), which fails with a `cancelled` error.

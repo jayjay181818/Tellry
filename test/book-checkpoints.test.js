@@ -26,7 +26,7 @@ function profile() {
 const metadata = { title: 'Local title', author: 'Author' };
 const texts = ['One secret.', 'Two 🌟.', 'Three.'];
 const source = { tabId: 7 };
-function restart(profile, { fail, encoderFails, locked, voice = 'sarah', sentences = texts, rate = 1, frame = new Blob(['mp3']) } = {}) {
+function restart(profile, { fail, refuse, encoderFails, locked, voice = 'sarah', sentences = texts, rate = 1, frame = new Blob(['mp3']) } = {}) {
   const checkpoints = bookCheckpoints(profile);
   const asked = [], encoded = [], data = {};
   const runner = createExportRunner({
@@ -36,8 +36,12 @@ function restart(profile, { fail, encoderFails, locked, voice = 'sarah', sentenc
       close: async () => ({ file: frame, bytes: frame.size }),
     }),
     getClip: async (job, text, signal, choice, mark) => {
-      await mark();
+      const unmark = await mark();
       asked.push(text);
+      if (text === refuse) {
+        await unmark();
+        throw new Error('Limit reached');
+      }
       if (text === fail) throw new Error('Lost response');
       return text;
     },
@@ -339,6 +343,23 @@ test('no request if writing the marker fails, no lost warning if audio storage f
     await assert.rejects(makeBook(after), /charged/);
     assert.equal((await makeBook({ ...after, retry: true })).saved, 1);
   }
+});
+
+test('a request refused unmade leaves no charge warning, unless an earlier one may have been charged', async () => {
+  for (const at of [0, 1]) {
+    const disk = profile(), folder = directory();
+    await assert.rejects(makeBook(await restart(disk, { refuse: texts[at] }).batch(folder)), /Limit reached/);
+    const next = restart(disk);
+    const job = await next.batch(folder);
+    assert.deepEqual([job.review.uncertain, job.review.saved], [[], at]);
+    assert.equal((await makeBook(job)).saved, 1, 'resumes with nothing to agree to');
+    assert.deepEqual(next.asked, texts.slice(at));
+  }
+  const disk = profile(), folder = directory();
+  await assert.rejects(makeBook(await restart(disk, { fail: texts[1] }).batch(folder)), /Lost response/);
+  const refused = await restart(disk, { refuse: texts[1] }).batch(folder);
+  await assert.rejects(makeBook({ ...refused, retry: true }), /Limit reached/);
+  assert.deepEqual((await restart(disk).batch(folder)).review.uncertain, ['chapter 1, clip 2']);
 });
 
 test('moving a chapter by one sentence preserves its saved audio and uncertain request', async () => {

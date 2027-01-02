@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EXPORT_WAITS, waitOutLimits } from '../src/export-waits.js';
-import { synthesize, turnedAway } from '../src/engines.js';
+import { refusedUnmade, synthesize, turnedAway } from '../src/engines.js';
 import { DEFAULT_SETTINGS } from '../src/settings.js';
 
 const limited = (more) => Object.assign(new Error('Slow down'), { status: 429, retryable: true, ...more });
@@ -54,6 +54,14 @@ test('anything that may have been made or billed, or that a wait cannot help, is
     assert.equal(result.error, error);
     assert.deepEqual([result.asked.length, result.waits], [1, 0]);
   }
+});
+
+test('only a plain refusal at a limit owes nothing', () => {
+  for (const more of [{}, { retryable: false }, { retryable: false, code: 'quota' }, { retryable: false, code: 'daily-limit' },
+    { status: undefined, code: 'rate-limit' }]) assert.equal(refusedUnmade(limited(more)), true);
+  for (const more of [{ status: 500 }, { status: 408 }, { status: undefined, code: 'network' }, { responseStarted: true },
+    { billedMs: 0 }, { cancelled: true }]) assert.equal(refusedUnmade(limited(more)), false);
+  assert.equal(refusedUnmade(undefined), false);
 });
 
 test('leave refused after a wait stops the export, with nothing sent', async (t) => {

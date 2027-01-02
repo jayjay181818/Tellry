@@ -435,13 +435,62 @@ try {
     return files.sort();
   });
   assert.deepEqual(names, ['01 - Chapter one.mp3', '02 - Chapter two.mp3']);
-  const afterBook = spokenTo(voice).length;
+  let afterBook = spokenTo(voice).length;
   await click(settings, '#export-notice-action');
   await settings.waitForFunction(() => !document.querySelector('#export-start').disabled);
   assert.match(await runBook(), /skipped 2/);
   assert.equal(spokenTo(voice).length, afterBook);
   await click(settings, '#export-dismiss');
   console.log('Two tagged MP3s saved. Resume skipped both with zero new requests.');
+
+  // A server that charges. Cancelled while it waits at a limit, an audiobook has nothing to warn of: the
+  // service refused that clip. A server error is different, as the clip may have been made and charged for.
+  const pickFolder = async (name) => {
+    await settings.evaluate((folder) => {
+      window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle(folder, { create: true });
+    }, name);
+    await click(settings, '#book-folder');
+    await settings.waitForFunction((folder) => document.querySelector('#book-folder').textContent.endsWith(folder), {}, name);
+  };
+  const agreeToBook = async () => {
+    await settings.waitForFunction(() => !document.querySelector('#export-agree-row').hidden && !document.querySelector('#export-agree').disabled);
+    await click(settings, '#export-agree');
+  };
+  await setVoice({ localServerProfiles: [desk('paid', 'paid')], activeLocalProfile: 'paid' });
+  await saveFrom(await popupFor(await tabIdOf(settings, server.origin + '/book.html')));
+  await click(settings, '#book-batch');
+  await settings.waitForSelector('#book-folder', { visible: true });
+  await pickFolder('Charges');
+  await agreeToBook();
+  await settings.waitForFunction(() => !document.querySelector('#export-start').disabled);
+  voice.setFail((input) => (/Two friends/.test(input) ? 429 : 0));
+  await click(settings, '#export-start');
+  await settings.waitForFunction(() => /slow down/.test(document.querySelector('#book-report').textContent), { timeout: 20000 });
+  await click(settings, '#export-cancel-start');
+  await settings.waitForFunction(() => /^Stopped/.test(document.querySelector('#book-report').textContent)
+    && !document.querySelector('#export-notice-action').hidden, { timeout: 5000 });
+  await click(settings, '#export-notice-action');
+  await agreeToBook();
+  await settings.waitForFunction(() => !document.querySelector('#export-start').disabled);
+  assert.ok(await settings.$eval('#book-retry-row', el => el.hidden), 'refused, so no charge to warn of');
+  voice.setFail((input) => (/Two friends/.test(input) ? 500 : 0));
+  assert.match(await runBook(), /^Stopped/);
+  voice.setFail(() => false);
+  await click(settings, '#export-notice-action');
+  await agreeToBook();
+  await settings.waitForFunction(() => !document.querySelector('#book-retry-row').hidden);
+  assert.match(await settings.$eval('#book-retry-text', el => el.textContent), /may already have charged for chapter 2, clip \d/);
+  assert.ok(await settings.$eval('#export-start', el => el.disabled), 'a possible charge is agreed to first');
+  await click(settings, '#book-retry');
+  await settings.waitForFunction(() => !document.querySelector('#export-start').disabled);
+  assert.match(await runBook(), /Saved 1 chapter and skipped 1/);
+  await click(settings, '#export-dismiss');
+  await setVoice({ localServerProfiles: [desk('free', 'free')], activeLocalProfile: 'free' });
+  await settings.evaluate(() => {
+    window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('Audiobooks', { create: true });
+  });
+  afterBook = spokenTo(voice).length;
+  console.log('An audiobook cancelled while waiting at a limit gave no charge warning; one stopped by a server error did');
 
   // Exercise edited text, chapter boundaries, file writing and the actual
   // platform encoder together. Save a sample for external inspection on request.
