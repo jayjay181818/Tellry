@@ -556,6 +556,20 @@ test('a store install never asks: Updates says why instead', async () => {
   assert.equal(settings.$('#update-version').textContent, 'You have Tellry 2.0.1.');
 });
 
+test('only a copy from the store offers to rate Tellry there, with a plain link', async () => {
+  const gh = github(LATEST);
+  for (const [manifest, hidden] of [[STORE, false], [UNPACKED, true], [undefined, true]]) {
+    const settings = await openPage('options.html', { fetch: gh.fetch, manifest, profile: await browserProfile() });
+    await wait();
+    const line = settings.$('#rate-tellry'), link = line.querySelector('a');
+    assert.equal(line.hidden, hidden, JSON.stringify(manifest));
+    // No labels or details in the address: it says nothing about the person or this copy.
+    assert.equal(link.getAttribute('href'), 'https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl/reviews');
+    assert.equal(link.target, '_blank');
+    assert.equal(link.rel, 'noopener');
+  }
+});
+
 test('a page whose Chrome gives no manifest never asks', async () => {
   const gh = github(LATEST);
   const popup = await openPage('popup.html', { fetch: gh.fetch, profile: await dueProfile() });
