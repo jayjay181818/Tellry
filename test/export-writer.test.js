@@ -303,7 +303,7 @@ function runner(options = {}) {
     removeFile: removeExportFile,
     makeEncoder: options.makeEncoder ?? (() => asyncEncoder()),
     decode: async () => tone(0.5),
-    getClip: async (job, text, signal) => { jobs.push(job); return options.getClip ? options.getClip(job, text, signal) : new Blob([text]); },
+    getClip: async (job, text, signal, _choice, _mark, onWait) => { jobs.push(job); return options.getClip ? options.getClip(job, text, signal, onWait) : new Blob([text]); },
     beforeClip: options.noCheck ? undefined : async (exportId, _job, clip) => { checks.push([exportId, clip.index]); await options.beforeClip?.(clip); },
     announce: (m) => messages.push(m),
     urls: {
@@ -408,6 +408,22 @@ test('a refusal or failure before any clip reports no partial and leaves nothing
   const storage = await noStorage.finished('e2');
   assert.equal(storage.code, 'storage');
   assert.equal(storage.partial, null);
+});
+
+test('a wait at the voice\'s limit is announced once, shows in the status, and ends with the clip', async () => {
+  let release;
+  const gate = new Promise((r) => (release = r));
+  const r = runner({ getClip: async (_job, text, _signal, onWait) => {
+    if (text === 'b') { onWait(); onWait(); await gate; }
+    return new Blob([text]);
+  } });
+  r.exports.start({ exportId: 'e1', clips: clipsOf('a', 'b', 'c'), receipt });
+  for (let i = 0; i < 100 && !r.exports.status('e1').waiting; i++) await new Promise((res) => setTimeout(res, 5));
+  assert.deepEqual(r.exports.status('e1'), { running: true, exportId: 'e1', completedClips: 1, totalClips: 3, seconds: 0.5, waiting: true });
+  release();
+  await r.finished('e1');
+  const progress = r.messages.filter((m) => m.type === 'export-progress').map((m) => [m.completedClips, !!m.waiting]);
+  assert.deepEqual(progress, [[0, false], [1, false], [1, true], [2, false], [3, false]]);
 });
 
 // --- Single attempt, and the check in the background ------------------------------------------

@@ -382,6 +382,8 @@ test("from the popup's button: the page's quote, its cost, and nothing made unti
   assert.equal(p.window.document.activeElement, p.rowButton(0, 'Cancel'), 'focus goes with it');
   assert.deepEqual(p.stored.exportFiles, [{ id: 'q1', title: 'Rivers of the North', part: 1, remainderOf: null, startedAt: 0 }], 'kept for a reload');
 
+  fake.progress({ ...running('q1', 1), waiting: true });
+  assert.equal(p.rows()[0].status, 'Making the file: 1 of 3 parts done. The voice asked Tellry to slow down, so the next part is waiting.');
   fake.progress(running('q1', 2));
   assert.equal(p.rows()[0].status, 'Making the file: 2 of 3 parts done.');
   assert.equal(p.$('#export-files progress').value, 2);

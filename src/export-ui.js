@@ -831,7 +831,8 @@ export async function setUpExport({
   function fileStatus(exported) {
     switch (exported?.state) {
       case 'running':
-        return exported.total ? `Making the file: ${exported.completed} of ${exported.total} parts done.` : 'Making the file…';
+        if (!exported.total) return 'Making the file…';
+        return `Making the file: ${exported.completed} of ${exported.total} parts done.${exported.waiting ? ' The voice asked Tellry to slow down, so the next part is waiting.' : ''}`;
       case 'done':
         return `Ready: ${exported.seconds ? `${duration(exported.seconds)}, ` : ''}${size(exported.file?.bytes ?? exported.bytes)}.`;
       case 'stopped': {

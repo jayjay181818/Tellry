@@ -7,6 +7,7 @@ explains the fork's changes in more depth.
 ## Unreleased
 
 - **Settings → Shortcuts & help** has a link to rate Tellry in the Chrome Web Store. Only copies installed from the store show it, and Tellry never asks or reminds you to.
+- **Save as audio** and audiobooks no longer stop when a voice service says it has had too many requests for now. Tellry says it's waiting, then asks for the same part again, for up to about three minutes. It checks the price, your key and your spending limit again each time. It still stops at a daily limit, when you're out of credit, or after any request that may have been charged.
 
 ## 4.11.0 (30 December 2026)
 

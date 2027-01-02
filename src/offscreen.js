@@ -2,7 +2,7 @@ import { chatSettings } from './chat-prefs.js';
 import { IN_BROWSER_ENGINES, requireRemoteSpeech } from './on-device.js';
 import { aheadWindow, playbackSettings } from './playback-settings.js';
 // Offscreen document: synthesizes and plays audio. Driven by the background service worker.
-import { synthesize, cacheKey, providerWordTimings, clipAlignment, cancelLocalSpeech, hideKey } from './engines.js';
+import { synthesize, cacheKey, providerWordTimings, clipAlignment, cancelLocalSpeech, hideKey, turnedAway } from './engines.js';
 import { previewText, previewKey, safeSampleUrl } from './previews.js';
 import { failureReason } from './fallback.js';
 import { recognizeKindle, cancelKindle } from './kindle-ocr.js';
@@ -15,6 +15,7 @@ import { estimateWordTimings, speechSpan } from './word-timing.js';
 import { bookAAC } from './book-aac.js';
 import { decodeToMono, workerEncoder, untilAborted, EXPORT_SAMPLE_RATE, EXPORT_KBPS } from './audio-export.js';
 import { createExportRunner } from './export-runner.js';
+import { waitOutLimits } from './export-waits.js';
 import { bookCheckpoints } from './book-checkpoints.js';
 import { exportDirectory, createExportFile, removeExportFile, clearExportFiles } from './export-file.js';
 
@@ -783,8 +784,9 @@ async function playPreview({ settings, sampleUrl, persist, keptOnly = false, pro
 // One export at a time, written to a file in Tellry's private storage as it's made (export-file.js),
 // so a long one never sits in memory. Before each clip the service worker is asked whether it may
 // go ahead (export-authorize-clip, with the export's receipt). A clip in the player's cache is
-// reused; any other is synthesized in one attempt for the export alone, outside the cache, so it
-// doesn't push out the clips being read. Progress and the result go to Tellry's pages as messages;
+// reused; any other is synthesized for the export alone, outside the cache, so it doesn't push out
+// the clips being read. It's asked for once, and again only when the service plainly turned it away at
+// a limit that passes (export-waits.js), with the service worker's leave each time. Progress and the result go to Tellry's pages as messages;
 // the result is a blob: URL for the file, kept until they release it (or for an hour), then deleted.
 // An export that stops early keeps a playable file of the clips it finished, and, for the service
 // worker only, the clips it didn't (export-remaining).
@@ -801,7 +803,7 @@ function announce(message) {
   chrome.runtime.sendMessage({ target: 'export', ...message }).catch(() => {});
 }
 
-async function exportClip(receipt, text, signal, choice, mark) {
+async function exportClip(receipt, text, signal, choice, mark, onWait) {
   async function permission(cacheOnly = false) {
     signal.throwIfAborted();
     const pendingUsage = cacheOnly ? [] : [...outbox.values()].filter((r) => r.kind !== 'heard');
@@ -822,19 +824,23 @@ async function exportClip(receipt, text, signal, choice, mark) {
       }
     }
   }
-  const settings = await permission();
+  let settings = await permission();
   // Cache hits and refusals incur no new charge. Commit the marker before
   // sending anything that may be billed, including an unpriced request.
   if (mark && receipt.billing !== 'none') {
     await mark();
     signal.throwIfAborted();
   }
+  let allowed = true; // for the first try; each one after a wait needs leave of its own
   try {
-    return await synthesizeCounted((voice, passage, options) =>
-      synthesize(voice, passage, { ...options, singleAttempt: true }), settings, text,
-    { signal, measure: clipMs, report, waitForMeasurement: true });
+    return await synthesizeCounted((_, passage, options) => waitOutLimits(async () => {
+      if (!allowed) settings = await permission();
+      allowed = false;
+      return synthesize(settings, passage, { ...options, singleAttempt: true });
+    }, { signal, onWait }), settings, text, { signal, measure: clipMs, report, waitForMeasurement: true });
   } catch (error) {
-    throw Object.assign(new Error(hideKey(error.message, settings)), { code: error.code });
+    const code = error.code ?? (turnedAway(error) ? 'rate-limit' : undefined);
+    throw Object.assign(new Error(hideKey(error.message, settings)), { code });
   }
 }
 
@@ -845,7 +851,7 @@ const exportRunner = createExportRunner({
   removeFile: removeExportFile,
   makeEncoder: job => job.aac ? bookAAC() : workerEncoder(chrome.runtime.getURL('export-worker.js'), { sampleRate: EXPORT_SAMPLE_RATE, kbps: EXPORT_KBPS }),
   decode: (blob) => decodeToMono(blob, EXPORT_SAMPLE_RATE),
-  getClip: ({ receipt }, text, signal, choice, mark) => exportClip(receipt, text, signal, choice, mark),
+  getClip: ({ receipt }, text, signal, choice, mark, onWait) => exportClip(receipt, text, signal, choice, mark, onWait),
   announce,
   urls: { create: (file) => URL.createObjectURL(file), revoke: (url) => URL.revokeObjectURL(url) },
   sampleRate: EXPORT_SAMPLE_RATE,

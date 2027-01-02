@@ -11,7 +11,8 @@
 //   A price Tellry doesn't have is `unknown` with usd null: never shown as nothing to pay.
 // An export (a file being made, or made):
 //   { id, state: 'running' | 'done' | 'stopped' | 'gone', completed, total, seconds, bytes,
-//     code, message, failedClip, file: { url, bytes, partial, clips } | null, remainder }
+//     code, message, failedClip, file: { url, bytes, partial, clips } | null, remainder, waiting?: true }
+//   `waiting`, while running: the voice's service asked for a pause, and Tellry carries on after it.
 //   'stopped' is cancelled, refused or failed (code says which); `file` is set only when there is a
 //   file to save. A partial file's `clips` is the number of clips in it (the backend's
 //   partial.completedClips), which can be fewer than `completed` when the last ones couldn't be
@@ -63,7 +64,7 @@ export function pageQuote(q, remainderOf = null) {
 
 // A limit that stopped an export, in Tellry's words: Google's message blames billing for every limit.
 const LIMITS = new Map([
-  ['rate-limit', 'The voice is limiting requests, often to a set number per minute. Wait a minute, then carry on with the rest.'],
+  ['rate-limit', 'The voice is still limiting requests, often to a set number per minute. Wait a few minutes, then carry on with the rest.'],
   ['daily-limit', "The voice's daily limit is reached. Google starts counting again at midnight Pacific time. Carry on after that, or use another voice."],
 ]);
 
@@ -72,7 +73,7 @@ export function pageExport(status, exportId) {
   const counts = { completed: status.completedClips ?? 0, total: status.totalClips ?? 0, seconds: status.seconds ?? 0 };
   const id = status.exportId ?? exportId;
   if (status.running || status.type === 'export-progress') {
-    return { id, state: 'running', ...counts, bytes: 0, code: null, message: null, failedClip: null, file: null, remainder: false };
+    return { id, state: 'running', ...counts, bytes: 0, code: null, message: null, failedClip: null, file: null, remainder: false, ...(status.waiting && { waiting: true }) };
   }
   if (status.done || status.type === 'export-done') {
     return {

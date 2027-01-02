@@ -139,6 +139,9 @@ test("export-flow.js's exports: status, progress, a partial file, release, and a
   const chrome = fakeChrome((m) => (m.type === 'export-status' ? statuses[m.exportId] : m.type === 'export-release' ? { released: true } : m.type === 'export-cancel' ? { cancelling: true } : {}));
   const client = createMessageExportClient(chrome);
   assert.deepEqual(await client.status('run'), { id: 'run', state: 'running', completed: 2, total: 5, seconds: 9.5, bytes: 0, code: null, message: null, failedClip: null, file: null, remainder: false });
+  statuses.run.waiting = true;
+  assert.equal((await client.status('run')).waiting, true);
+  delete statuses.run.waiting;
   assert.deepEqual((await client.status('done')).file, { url: 'blob:chrome-extension://narro/1', bytes: 80_000, partial: false, clips: 5 });
   const cut = await client.status('cut');
   assert.deepEqual([cut.state, cut.code, cut.completed, cut.total, cut.remainder], ['stopped', 'quote-changed', 2, 5, true]);
@@ -175,7 +178,7 @@ test("an export stopped by a limit says so in Tellry's words; any other failure 
   const client = createMessageExportClient(chrome);
   const minute = await client.status('rate-limit');
   assert.deepEqual([minute.state, minute.code, minute.remainder], ['stopped', 'rate-limit', true]);
-  assert.match(minute.message, /^The voice is limiting requests.* Wait a minute, then carry on with the rest\.$/);
+  assert.match(minute.message, /^The voice is still limiting requests.* Wait a few minutes, then carry on with the rest\.$/);
   assert.match((await client.status('daily-limit')).message, /^The voice's daily limit is reached\. Google starts counting again at midnight Pacific time\./);
   for (const code of ['quota', 'constructor']) assert.equal((await client.status(code)).message, billing, code);
 });
