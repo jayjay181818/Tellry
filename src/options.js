@@ -1466,6 +1466,7 @@ function setUpUpdateNotice() {
   $('#update-version').textContent = manifest?.version ? `You have Tellry ${manifest.version}.` : '';
   $('#update-asks').hidden = !notice.asks;
   $('#update-store-note').hidden = !notice.fromStore;
+  $('#rate-tellry').hidden = !notice.fromStore;
   $('#update-later').addEventListener('click', () => {
     // Focus stays on the page, at the top of the section, rather than falling to the body.
     $('#update-notice').hidden = true;

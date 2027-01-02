@@ -4,6 +4,10 @@ What changed in each version of Tellry, a fork of [Narro](https://github.com/swr
 to 1.3.1 are the original project's; see its releases for those. [FORK_CHANGES.md](FORK_CHANGES.md)
 explains the fork's changes in more depth.
 
+## Unreleased
+
+- **Settings → Shortcuts & help** has a link to rate Tellry in the Chrome Web Store. Only copies installed from the store show it, and Tellry never asks or reminds you to.
+
 ## 4.11.0 (30 December 2026)
 
 - The page no longer scrolls up and straight back down when the highlight has run a little ahead of the voice. The highlight still goes back to the sentence being read. The page goes back with it only if the voice is more than five seconds from catching up. Thanks to @Bhavy169, who found this in [#89](https://github.com/jayjay181818/Tellry/pull/89).
