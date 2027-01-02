@@ -194,7 +194,8 @@ async function writeChapters({ folder, metadata, plan, source, client, signal, r
         check();
         result = await client.status(quote.id);
         if (result.state !== 'running') break;
-        report('Chapter ' + n + ' of ' + total + ' · ' + result.completed + ' of ' + result.total + ' clips');
+        report('Chapter ' + n + ' of ' + total + ' · ' + result.completed + ' of ' + result.total + ' clips' +
+          (result.waiting ? '. The voice asked Tellry to slow down, so the next clip is waiting.' : ''));
         await new Promise(resolve => setTimeout(resolve, 500));
       } while (true);
       check();

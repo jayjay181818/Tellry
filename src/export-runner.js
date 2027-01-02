@@ -5,7 +5,8 @@
 // were any; with none finished there's no file.
 //
 // Messages to Tellry's pages (`announce`, target 'export'):
-//   export-progress { exportId, done, total, completedClips, totalClips, seconds }
+//   export-progress { exportId, done, total, completedClips, totalClips, seconds, waiting?: true }
+//                   waiting: the voice's service asked for a pause (export-waits.js); until the next clip
 //   export-done     { exportId, url, bytes, seconds, mimeType, completedClips, totalClips, partial: false }
 //   export-failed   { exportId, code, error, detail?, failedClip, completedClips, totalClips, seconds,
 //                     partial: { url, bytes, seconds, mimeType, completedClips, totalClips } | null }
@@ -36,8 +37,9 @@ const unsaved = (clips, saved = 0) => ({
  * createSink(folder, exportId) → the sink for exportAudio (export-file.js createExportFile).
  * removeFile(folder, name): deletes a finished export's file.
  * makeEncoder() → a new MP3 encoder (workerEncoder). decode(blob) → samples at sampleRate.
- * getClip(job, text, signal, choice, mark) → one attempt. Await mark(), when supplied, before
- *   a potentially billed request. Replay uses no provider, budget or usage calls.
+ * getClip(job, text, signal, choice, mark, onWait) → the clip, bought once at most. Await mark(), when
+ *   supplied, before a potentially billed request. Replay uses no provider, budget or usage calls.
+ *   Call onWait() when waiting for the service to take requests again.
  * beforeClip(exportId, job, { index, total, text, newBlock }): optional, a check before each clip,
  *   ahead of getClip; rejecting stops the export with the rejection's code.
  * announce(message). urls: { create(file) → url, revoke(url) }. setTimer/clearTimer: for KEEP_MS.
@@ -46,7 +48,7 @@ export function createExportRunner({
   folder, createSink, removeFile, makeEncoder, decode, getClip, beforeClip, announce, urls, sampleRate, checkpoints,
   keepMs = KEEP_MS, setTimer = setTimeout, clearTimer = clearTimeout,
 }) {
-  let running = null; // { exportId, controller, completedClips, totalClips, seconds }
+  let running = null; // { exportId, controller, completedClips, totalClips, seconds, waiting }
   const finished = new Map(); // exportId -> { status, url, name, timer, remaining }
 
   function keep(exportId, status, url, name, remaining = null) {
@@ -74,16 +76,22 @@ export function createExportRunner({
         failedClip: clips.length ? 1 : null, completedClips: 0, totalClips: clips.length, seconds: 0, partial: null,
       };
     }
+    const onWait = () => {
+      if (state.waiting || controller.signal.aborted) return;
+      state.waiting = true;
+      const { completedClips, totalClips, seconds } = state;
+      announce({ type: 'export-progress', exportId, done: completedClips, total: totalClips, completedClips, totalClips, seconds, waiting: true });
+    };
     outcome ??= await exportAudio({
       clips, sink, sampleRate, signal: controller.signal, decode, checkpoint,
       encoder,
       getClip: (text, signal, choice, mark) => {
         if (checkpoint && !job.receipt) throw new Error('No new speech was approved for this chapter.');
-        return getClip(job, text, signal, choice, mark);
+        return getClip(job, text, signal, choice, mark, onWait);
       },
       beforeClip: beforeClip && ((clip) => beforeClip(exportId, job, clip)),
       onProgress: (progress) => {
-        Object.assign(state, { completedClips: progress.completedClips, seconds: progress.seconds });
+        Object.assign(state, { completedClips: progress.completedClips, seconds: progress.seconds, waiting: false });
         announce({ type: 'export-progress', exportId, ...progress });
       },
     });
@@ -153,8 +161,8 @@ export function createExportRunner({
   function status(exportId) {
     if (deleting.has(exportId)) return { exportId, ...cleanupPending() };
     if (running?.exportId === exportId) {
-      const { completedClips, totalClips, seconds } = running;
-      return { running: true, exportId, completedClips, totalClips, seconds };
+      const { completedClips, totalClips, seconds, waiting } = running;
+      return { running: true, exportId, completedClips, totalClips, seconds, ...(waiting && { waiting }) };
     }
     return finished.get(exportId)?.status ?? { unknown: true };
   }

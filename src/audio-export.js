@@ -33,7 +33,8 @@ export function untilAborted(promise, signal) {
  *   beforeClip({ index, total, text, newBlock }): may this clip be asked for? It's called
  *     immediately before the clip is requested, every time, and rejecting refuses it: the export
  *     stops there, with the rejection's `code` (or 'refused'). Nothing asks for a clip without it,
- *     and a clip is asked for once (getClip has to make a single attempt; see synthesize `once`).
+ *     and a clip is asked for once (getClip may ask a service again only when it turned the clip away
+ *     unmade; see export-waits.js).
  *   getClip(text, signal) → the clip's audio, a Blob (any format decode() reads: WAV, MP3, …).
  *   decode(blob) → its Float32 samples at `sampleRate`.
  *   encoder.encode(samples) → MP3 bytes; the clip and the pause before a new block go in as one.
