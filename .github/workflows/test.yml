@@ -13,41 +13,73 @@ permissions:
   contents: read
 
 concurrency:
-  # A newer push to the same pull request or branch replaces a run still in progress.
-  group: test-${{ github.ref }}
-  # On master every merge is tested, even when the next one comes quickly.
+  # A newer push to the same pull request replaces a run still in progress. On master every merge has
+  # a group of its own: in a shared one, GitHub makes each run wait for the last and cancels all but
+  # the newest of those waiting.
+  group: test-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # The unit tests, shared between two machines. (More at once on one machine isn't the way: some
+  # tests wait on real timers, and fail when they are starved.)
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
       # Dependencies' install scripts don't run: the build and tests don't need them, and one
       # (onnxruntime-node's, which the extension doesn't use) fails on Linux fetching CUDA files.
       - run: npm ci --ignore-scripts
-      - run: npm test
-      - name: Build and check the shipped extension
-        run: npm run build
+      - name: Run this machine's share of npm test
+        run: node --test --test-shard=${{ matrix.shard }}/${{ strategy.job-total }} test/*.test.js
 
-  browser:
-    runs-on: windows-latest
-    timeout-minutes: 20
+  build:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
+      - name: Build and check the shipped extension
+        run: npm run build
+
+  # The browser smokes, shared between four machines, two at a time on each.
+  browser:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # The Japanese dictionary takes most of a build and hardly ever changes. The key covers all it is
+      # made from, and the build checks a kept copy against its pinned hashes or makes it again. The
+      # Linux build above, and every release, still make it from scratch.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/narro-japanese/built
+          key: japanese-dictionary-${{ runner.os }}-${{ hashFiles('scripts/build-japanese-dictionary.mjs', 'src/japanese-dictionary.js', 'src/mecab.js') }}
       - run: npm run build
       - name: Test in the Chrome for Testing version pinned by Puppeteer
-        run: npm run test:browser -- --install
+        run: npm run test:browser -- --install --jobs 2 --shard ${{ matrix.shard }}/${{ strategy.job-total }}

@@ -2,9 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { JSDOM } from 'jsdom';
+import { pageClock } from './helpers/page-clock.js';
 
 const bundle = (await build({ entryPoints: ['src/content.js'], bundle: true, write: false, format: 'iife', platform: 'browser', target: 'chrome116' })).outputFiles[0].text;
-const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
+const flush = () => new Promise((resolve) => setImmediate(resolve));
 
 function fixture({ store = { settings: { engine: 'system' } } } = {}) {
   const dom = new JSDOM('<!doctype html><html><head></head><body><img id="book" src="blob:https://read.amazon.in/first-page"></body></html>', {
@@ -64,7 +65,8 @@ function completeWith(context, paragraphs) {
   context.finish({ pages: [{ source: 'ocr', width: 800, height: 1000, paragraphs: paragraphs.map((words) => ({ words })) }] });
 }
 
-test('Kindle playback uses extracted text, overlay highlights and the existing speech engine', async () => {
+test('Kindle playback uses extracted text, overlay highlights and the existing speech engine', async (t) => {
+  const advance = pageClock(t);
   const context = fixture();
   try {
     context.message({ type: 'control', action: 'toggle' });
@@ -82,7 +84,7 @@ test('Kindle playback uses extracted text, overlay highlights and the existing s
     assert.equal(highlighted.style.left, '60px');
     assert.equal(highlighted.style.top, '70px');
     context.message({ type: 'tts-event', event: 'started', seq: spoken.seq });
-    await new Promise((resolve) => setTimeout(resolve, 400)); // status text is coalesced and cross-faded
+    await advance(400); // status text is coalesced and cross-faded
     const player = context.window.document.getElementById('ai-reader-host');
     assert.equal(player.shadowRoot.querySelector('.info').textContent, 'Kindle: local OCR');
     context.message({ type: 'tts-event', event: 'ended', seq: spoken.seq });
@@ -108,7 +110,8 @@ test('closing the player during OCR prevents late results from starting speech',
   } finally { context.dom.window.close(); }
 });
 
-test('turning the Kindle page while reading stops the old page and reads the new one', async () => {
+test('turning the Kindle page while reading stops the old page and reads the new one', async (t) => {
+  const advance = pageClock(t);
   const context = fixture();
   try {
     context.message({ type: 'control', action: 'toggle' });
@@ -118,10 +121,10 @@ test('turning the Kindle page while reading stops the old page and reads the new
     const spoken = speaks(context).at(-1);
     context.message({ type: 'tts-event', event: 'started', seq: spoken.seq });
     context.page.src = 'blob:https://read.amazon.in/second-page'; // the user turns the page
-    await new Promise((resolve) => setTimeout(resolve, 550));
+    await advance(550);
     assert.ok(context.messages.some((message) => message.type === 'stop'), 'old page audio stopped');
     context.message({ type: 'tts-event', event: 'ended', seq: spoken.seq }); // late event from the old page
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    await advance(500);
     assert.equal(extracts(context).length, 2, 'new page recognized automatically');
     context.complete(line('Morning', 'came.', 'Rain', 'fell.'));
     await flush();
@@ -133,7 +136,8 @@ test('turning the Kindle page while reading stops the old page and reads the new
   }
 });
 
-test('turning the page while paused does not start reading', async () => {
+test('turning the page while paused does not start reading', async (t) => {
+  const advance = pageClock(t);
   const context = fixture();
   try {
     context.message({ type: 'control', action: 'toggle' });
@@ -143,7 +147,7 @@ test('turning the page while paused does not start reading', async () => {
     context.message({ type: 'tts-event', event: 'started', seq: speaks(context).at(-1).seq });
     context.message({ type: 'control', action: 'toggle' }); // pause
     context.page.src = 'blob:https://read.amazon.in/second-page';
-    await new Promise((resolve) => setTimeout(resolve, 1100));
+    await advance(1100);
     assert.equal(extracts(context).length, 1);
     const player = context.window.document.getElementById('ai-reader-host');
     assert.equal(player.shadowRoot.querySelector('.info').textContent, 'Kindle page changed — press Play to read it.');
@@ -153,7 +157,8 @@ test('turning the page while paused does not start reading', async () => {
   }
 });
 
-test('if the page changes again while it is being recognized, the latest page is read', async () => {
+test('if the page changes again while it is being recognized, the latest page is read', async (t) => {
+  const advance = pageClock(t);
   const context = fixture();
   try {
     context.message({ type: 'control', action: 'toggle' });
@@ -162,11 +167,11 @@ test('if the page changes again while it is being recognized, the latest page is
     await flush();
     context.message({ type: 'tts-event', event: 'started', seq: speaks(context).at(-1).seq });
     context.page.src = 'blob:https://read.amazon.in/second-page';
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await advance(1000);
     assert.equal(extracts(context).length, 2);
     context.page.src = 'blob:https://read.amazon.in/third-page'; // flipped again during recognition
     context.complete(line('Old', 'page.'));
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    await advance(600);
     assert.equal(extracts(context).length, 3, 'recognized the latest page instead of reporting an error');
     context.complete(line('Latest', 'page.'));
     await flush();
@@ -218,6 +223,7 @@ for (const [method, earlyPageTurn, goBack] of [
   ['button', true, 'page'], ['button', false, 'manual'],
 ]) {
   test(`Kindle ${method} turn (early ${earlyPageTurn}, return ${goBack}) keeps both pages in order and respects the backup boundary`, async (t) => {
+    const advance = pageClock(t);
     const settings = { engine: 'kokoro', earlyPageTurn, autoTurnPages: true, fallbackPrefs: { goBack } };
     const context = fixture({ store: { settings } });
     const { window, message, messages } = context;
@@ -244,7 +250,10 @@ for (const [method, earlyPageTurn, goBack] of [
       document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') turn(); });
     }
     const event = (event) => message({ type: 'tts-event', event, seq: speaks(context).at(-1).seq });
-    const count = async (list, n) => t.waitFor(() => assert.equal(list(context).length, n));
+    const count = async (list, n) => {
+      for (let ms = 0; ms < 1000 && list(context).length < n; ms += 10) await advance(10);
+      assert.equal(list(context).length, n);
+    };
     try {
       message({ type: 'control', action: 'toggle' });
       await count(extracts, 1);
@@ -290,7 +299,8 @@ for (const [method, earlyPageTurn, goBack] of [
   });
 }
 
-test('at the end of a Kindle page the reader turns the page and continues the cut-off sentence', async () => {
+test('at the end of a Kindle page the reader turns the page and continues the cut-off sentence', async (t) => {
+  const advance = pageClock(t);
   const context = fixture();
   const next = context.window.document.createElement('button');
   next.id = 'kr-chevron-right';
@@ -313,7 +323,7 @@ test('at the end of a Kindle page the reader turns the page and continues the cu
     await flush();
     assert.equal(speaks(context).at(-1).text, 'Boats left.');
     context.message({ type: 'tts-event', event: 'ended', seq: speaks(context).at(-1).seq });
-    await new Promise((resolve) => setTimeout(resolve, 900));
+    await advance(900);
     assert.equal(clicks, 1, 'Next page clicked once');
     assert.equal(extracts(context).length, 2, 'new page recognized');
     assert.equal(context.messages.some((message) => message.type === 'stop'), false, 'own page turn is not treated as a manual change');
@@ -326,7 +336,8 @@ test('at the end of a Kindle page the reader turns the page and continues the cu
   }
 });
 
-test('when the page does not change the reader stops at the end of the book', async () => {
+test('when the page does not change the reader stops at the end of the book', async (t) => {
+  const advance = pageClock(t);
   const context = fixture();
   const next = context.window.document.createElement('button');
   next.id = 'kr-chevron-right';
@@ -337,9 +348,11 @@ test('when the page does not change the reader stops at the end of the book', as
     context.complete(line('The', 'end.'));
     await flush();
     context.message({ type: 'tts-event', event: 'ended', seq: speaks(context).at(-1).seq });
-    await new Promise((resolve) => setTimeout(resolve, 10600));
-    assert.equal(extracts(context).length, 1);
     const player = context.window.document.getElementById('ai-reader-host');
+    await advance(9900);
+    assert.notEqual(player.shadowRoot.querySelector('.info').textContent, 'Reached the end of the book.');
+    await advance(700);
+    assert.equal(extracts(context).length, 1);
     assert.equal(player.shadowRoot.querySelector('.info').textContent, 'Reached the end of the book.');
     assert.equal(speaks(context).length, 1);
   } finally {
@@ -348,7 +361,8 @@ test('when the page does not change the reader stops at the end of the book', as
   }
 });
 
-test('early page turn: the page turns during the second-to-last sentence and the next voice is prefetched', async () => {
+test('early page turn: the page turns during the second-to-last sentence and the next voice is prefetched', async (t) => {
+  const advance = pageClock(t);
   const context = fixture();
   const next = context.window.document.createElement('button');
   next.id = 'kr-chevron-right';
@@ -365,7 +379,7 @@ test('early page turn: the page turns during the second-to-last sentence and the
   const finish = async (spoken, { nearly = true } = {}) => {
     context.message({ type: 'tts-event', event: 'started', seq: spoken.seq });
     if (nearly) context.message({ type: 'tts-event', event: 'nearly-ended', seq: spoken.seq });
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    await advance(600);
   };
   try {
     context.message({ type: 'control', action: 'toggle' });
@@ -404,7 +418,8 @@ test('early page turn: the page turns during the second-to-last sentence and the
   }
 });
 
-test('early page turn on a one-sentence page triggers on that sentence', async () => {
+test('early page turn on a one-sentence page triggers on that sentence', async (t) => {
+  const advance = pageClock(t);
   const context = fixture();
   const next = context.window.document.createElement('button');
   next.id = 'kr-chevron-right';
@@ -421,7 +436,7 @@ test('early page turn on a one-sentence page triggers on that sentence', async (
     const only = speaks(context).at(-1);
     context.message({ type: 'tts-event', event: 'started', seq: only.seq });
     context.message({ type: 'tts-event', event: 'nearly-ended', seq: only.seq });
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    await advance(600);
     assert.equal(clicks, 1);
   } finally {
     context.message({ type: 'control', action: 'stop' });
@@ -429,7 +444,8 @@ test('early page turn on a one-sentence page triggers on that sentence', async (
   }
 });
 
-test('after a stop, re-reading the new page still starts with the sentence carried from the previous page', async () => {
+test('after a stop, re-reading the new page still starts with the sentence carried from the previous page', async (t) => {
+  const advance = pageClock(t);
   const context = fixture();
   const next = context.window.document.createElement('button');
   next.id = 'kr-chevron-right';
@@ -443,7 +459,7 @@ test('after a stop, re-reading the new page still starts with the sentence carri
     context.complete(line('Boats', 'left.', 'By', 'noon', 'the'));
     await flush();
     context.message({ type: 'tts-event', event: 'ended', seq: speaks(context).at(-1).seq });
-    await new Promise((resolve) => setTimeout(resolve, 900));
+    await advance(900);
     context.complete(line('harbor', 'was', 'empty.', 'Rain', 'came.'));
     await flush();
     assert.equal(speaks(context).at(-1).text, 'By noon the harbor was empty.');
@@ -461,7 +477,8 @@ test('after a stop, re-reading the new page still starts with the sentence carri
   }
 });
 
-test('a hidden tab does not stop Kindle reading', async () => {
+test('a hidden tab does not stop Kindle reading', async (t) => {
+  const advance = pageClock(t);
   const context = fixture();
   try {
     context.message({ type: 'control', action: 'toggle' });
@@ -469,7 +486,7 @@ test('a hidden tab does not stop Kindle reading', async () => {
     context.complete(line('Boats', 'left.', 'Gulls', 'stayed.'));
     await flush();
     context.setHidden(true);
-    await new Promise((resolve) => setTimeout(resolve, 700));
+    await advance(700);
     assert.equal(context.messages.some((message) => message.type === 'stop'), false);
     context.message({ type: 'tts-event', event: 'ended', seq: speaks(context).at(-1).seq });
     await flush();
@@ -480,7 +497,8 @@ test('a hidden tab does not stop Kindle reading', async () => {
   }
 });
 
-test('a page turn while the tab is hidden waits for it to be visible, then continues', async () => {
+test('a page turn while the tab is hidden waits for it to be visible, then continues', async (t) => {
+  const advance = pageClock(t);
   const context = fixture();
   const next = context.window.document.createElement('button');
   next.id = 'kr-chevron-right';
@@ -500,12 +518,12 @@ test('a page turn while the tab is hidden waits for it to be visible, then conti
     await flush();
     context.setHidden(true);
     context.message({ type: 'tts-event', event: 'ended', seq: speaks(context).at(-1).seq });
-    await new Promise((resolve) => setTimeout(resolve, 10600));
+    await advance(10600);
     const player = context.window.document.getElementById('ai-reader-host');
     assert.equal(player.shadowRoot.querySelector('.info').textContent, 'Turning the page when the Kindle tab is visible again…');
     assert.equal(extracts(context).length, 1);
     context.setHidden(false);
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    await advance(600);
     assert.equal(extracts(context).length, 2, 'new page recognized after becoming visible');
     context.complete(line('harbor', 'was', 'empty.'));
     await flush();

@@ -16,6 +16,7 @@
 //     viewer is sent to reader view by the quote's own button, and quoted there;
 //   - paid voices' quotes (ElevenLabs' "<$0.01", OpenAI's estimate) are agreed to but never started.
 //   - a server marked Free at its address is quoted Free, with nothing to agree to, and made;
+//   - a voice that says to slow down: the export waits, says so and finishes; Cancel ends the wait;
 //   - with this month's spending limit reached (stop), a server marked Paid is sent nothing, and the
 //     stopped file's "Spending limit" button opens Usage & spend.
 // Speech comes from a stand-in speech server on loopback (the Local server voice), so nothing is
@@ -351,6 +352,36 @@ try {
   await until(async () => !(await rows()).some((r) => r.name === 'Short'), 'Short deleted');
   console.log('A server marked Free at its address: quoted "Free" with nothing to agree to; Make the MP3 made it');
 
+  // --- The voice's limit on requests: the export waits, asks for the same part again, and finishes ----
+  let turned = 0;
+  voice.setFail((input) => (input === RIVERS[1] && turned++ < 1 ? 429 : 0));
+  await saveFrom(await popupFor(await tabIdOf(settings, rivers.url())));
+  const limitAsked = spokenTo(voice).length;
+  await click(settings, '#export-start');
+  row = await rowWhere((r) => /slow down/.test(r.status), 'the wait, on the page', { timeout: 20000 });
+  assert.equal(row.status, 'Making the file: 1 of 5 parts done. The voice asked Tellry to slow down, so the next part is waiting.');
+  await rowWhere((r) => r.name === 'Rivers' && r.status.startsWith('Ready:'), 'the file made after the wait', { timeout: 30000 });
+  assert.deepEqual(spokenTo(voice).slice(limitAsked), [RIVERS[0], RIVERS[1], ...RIVERS.slice(1)], 'only the part turned away is asked for again');
+  await click(settings, button('Delete: Rivers'));
+  await until(async () => !(await rows()).some((r) => r.name === 'Rivers'), 'Rivers deleted');
+  console.log('Told to slow down at part 2 of 5, the export waited, said so, asked for that part again and made the whole file');
+
+  // Cancelled during a wait: it ends at once, and nothing more is asked for.
+  voice.setFail((input) => (input === RIVERS[1] ? 429 : 0));
+  await saveFrom(await popupFor(await tabIdOf(settings, rivers.url())));
+  await click(settings, '#export-start');
+  await rowWhere((r) => /slow down/.test(r.status), 'the second wait', { timeout: 20000 });
+  const beforeCancel = spokenTo(voice).length;
+  await click(settings, button('Cancel: Rivers'));
+  row = await rowWhere((r) => r.status.startsWith('Cancelled.'), 'the cancel, during the wait', { timeout: 3000 });
+  assert.match(row.status, /The first 1 of 5 parts are in the file\.$/);
+  await wait(5500); // past the wait it was in
+  assert.equal(spokenTo(voice).length, beforeCancel, 'nothing asked for after Cancel');
+  await click(settings, button('Delete: Rivers'));
+  await until(async () => !(await rows()).some((r) => r.name === 'Rivers'), 'the cancelled file deleted');
+  voice.setFail(() => false);
+  console.log('Cancelled during a wait: stopped at once, its finished part kept, nothing more asked for');
+
   // The native folder picker needs a person. Use a real directory in the
   // disposable profile and run all file, encoder and resume logic normally.
   const bookPage = await browser.newPage();
@@ -378,7 +409,20 @@ try {
       /^(Finished|Stopped)/.test(document.querySelector('#book-report').textContent) && !document.querySelector('#export-notice-action').hidden, { timeout: 30000 });
     return settings.$eval('#book-report', el => el.textContent);
   };
+  // Told to slow down partway, an audiobook waits too.
+  const bookAsked = spokenTo(voice).length;
+  let bookTurned = 0;
+  voice.setFail((input) => (/Two friends/.test(input) && bookTurned++ < 1 ? 429 : 0));
+  await settings.evaluate(() => {
+    window.bookReports = [];
+    new MutationObserver(() => window.bookReports.push(document.querySelector('#book-report').textContent))
+      .observe(document.querySelector('#book-report'), { childList: true, characterData: true, subtree: true });
+  });
   assert.match(await runBook(), /Saved 2 chapters/);
+  voice.setFail(() => false);
+  assert.ok((await settings.evaluate(() => window.bookReports)).some((text) => /^Chapter 2 of 2 · \d of \d clips\. The voice asked Tellry to slow down/.test(text)), 'the wait, on the page');
+  const bookSpoken = spokenTo(voice).slice(bookAsked);
+  assert.equal(bookSpoken.length, new Set(bookSpoken).size + 1, 'only the clip turned away is asked for again');
   const names = await settings.evaluate(async () => {
     const folder = await window.showDirectoryPicker();
     const files = [];

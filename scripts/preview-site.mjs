@@ -10,7 +10,8 @@ const port = Number(process.env.PORT) || 8000;
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json',
-  '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8',
+  '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4',
+  '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
 };
 
 const build = () => execFileSync(process.execPath, ['scripts/build-site.mjs'], { stdio: 'inherit' });

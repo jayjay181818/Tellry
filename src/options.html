@@ -65,7 +65,7 @@
             <details>
               <summary>Offline voices <span id="download-total"></span></summary>
               <div class="downloads-body">
-                <p class="note">Save voices here before going offline. Keep this tab open until the download finishes. Clearing browser data can remove saved files.</p>
+                <p class="note">Save voices here before going offline. Keep this tab open until the download finishes. Clearing browser data can remove saved files. <a href="https://jayjay181818.github.io/Tellry/guide/offline.html" target="_blank" rel="noopener">Listen offline</a></p>
                 <p class="note" id="download-recommendation"></p>
                 <p class="note" id="download-metered" hidden>Data saver or a metered connection may be active. Downloads can use mobile data.</p>
                 <details id="voice-health">
@@ -575,8 +575,8 @@
                 <label>Author<input id="book-author" type="text" maxlength="160"></label>
                 <label>Cover (optional, JPEG or PNG up to 2 MB)<input id="book-art" type="file" accept="image/jpeg,image/png"></label>
                 <button id="book-folder" class="secondary" type="button">Choose folder…</button>
-                <p class="note" id="book-download-note" hidden>Tellry can’t save to a folder in this browser. It makes one file instead, a ZIP for numbered MP3s, and shows a Save button when the file is ready. Keep both tabs open until then. If it stops early, reopen the same source with the same text edits, voice and book details to reuse the clips already made. Tellry deletes them after seven days without a new clip or request. Review the remaining cost before starting again.</p>
-                <p class="note" id="book-folder-note">Keep both tabs open. If Chrome refuses a folder, create a dedicated folder in Documents. Tellry keeps encrypted clips in this Chrome profile until it saves each MP3 or the complete M4B. Tellry removes interrupted progress after seven days without a new clip or request. To resume, reopen the same source with the same text edits, voice, folder and book details. Review the remaining cost before starting again.</p>
+                <p class="note" id="book-download-note" hidden>Tellry can’t save to a folder in this browser. It makes one file instead, a ZIP for numbered MP3s, and shows a Save button when the file is ready. Keep both tabs open until then. If it stops early, reopen the same source with the same text edits, voice and book details to reuse the clips already made. Tellry deletes them after seven days without a new clip or request. Review the remaining cost before starting again. <a href="https://jayjay181818.github.io/Tellry/guide/audiobooks.html#if-you-cant-choose-a-folder" target="_blank" rel="noopener">If you can’t choose a folder</a></p>
+                <p class="note" id="book-folder-note">Keep both tabs open. If Chrome refuses a folder, create a dedicated folder in Documents. Tellry keeps encrypted clips in this Chrome profile until it saves each MP3 or the complete M4B. Tellry removes interrupted progress after seven days without a new clip or request. To resume, reopen the same source with the same text edits, voice, folder and book details. Review the remaining cost before starting again. <a href="https://jayjay181818.github.io/Tellry/guide/audiobooks.html#if-you-cant-choose-a-folder" target="_blank" rel="noopener">If you can’t choose a folder</a></p>
               </div>
             </fieldset>
             <p id="book-report" role="status" hidden></p>
@@ -769,7 +769,11 @@
         <div class="group">
           <h3>Help</h3>
           <p><a id="open-welcome" href="welcome.html" target="_blank" rel="noopener">Open quick-start guide</a></p>
+          <p><a href="https://jayjay181818.github.io/Tellry/guide/" target="_blank" rel="noopener">Search the full guide</a></p>
+          <p><a href="https://jayjay181818.github.io/Tellry/guide/problems.html" target="_blank" rel="noopener">Fix a problem</a></p>
           <p><a class="feedback" href="https://github.com/jayjay181818/Tellry/issues/new/choose" target="_blank" rel="noopener">Send feedback or report an issue</a></p>
+          <!-- Only for a copy from the store, which takes ratings from nobody else. An ordinary link: nothing asks or reminds. -->
+          <p id="rate-tellry" hidden><a href="https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl/reviews" target="_blank" rel="noopener">Rate Tellry in the Chrome Web Store</a></p>
           <p><a href="https://jayjay181818.github.io/Tellry/privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
         </div>
       </section>
@@ -789,6 +793,7 @@
     <p class="note" id="search-tips">Use ↑ and ↓ to move, Enter to open or Escape to close.</p>
     <p class="note" role="status"></p>
     <div class="search-results"></div>
+    <p class="note" id="search-guide" hidden>It may not be a setting. <a href="https://jayjay181818.github.io/Tellry/guide/" target="_blank" rel="noopener">Search the full guide</a></p>
   </dialog>
   <dialog id="voice-dialog" class="voice-dialog" aria-labelledby="voice-dialog-title"></dialog>
 

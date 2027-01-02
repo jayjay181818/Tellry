@@ -7,7 +7,7 @@ import { join, posix } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { renderMarkdown, slug } from '../scripts/guide-markdown.mjs';
 import { buildSite } from '../scripts/build-site.mjs';
-import { buildGuide, webpSize } from '../scripts/build-guide.mjs';
+import { SITE, buildGuide, homeTasks, storeLink, webpSize } from '../scripts/build-guide.mjs';
 
 const page = (body, options) => renderMarkdown(`# Title\n\nWhat it covers.\n\n${body}`, options);
 const html = (body, options) => page(body, options).html.replace('<p>What it covers.</p>\n', '').replace('<p>What it covers.</p>', '');
@@ -80,7 +80,12 @@ const count = buildSite(out);
 const listing = new Map();
 const inFolder = (folder) => { if (!listing.has(folder)) listing.set(folder, existsSync(join(out, folder)) ? readdirSync(join(out, folder)) : []); return listing.get(folder); };
 const published = (path) => path.split('/').every((name, i, all) => inFolder(all.slice(0, i).join('/')).includes(name));
-const pages = ['index.html', 'privacy.html', ...inFolder('guide').filter((f) => f.endsWith('.html')).map((f) => `guide/${f}`)];
+/** A .jpg picture's width and height, from its header. */
+function jpegSize(bytes) {
+  for (let at = 2; at < bytes.length; at += 2 + bytes.readUInt16BE(at + 2)) if (bytes[at + 1] >= 0xc0 && bytes[at + 1] <= 0xc2) return [bytes.readUInt16BE(at + 7), bytes.readUInt16BE(at + 5)];
+  return null;
+}
+const pages = ['index.html', 'privacy.html', 'goodbye.html', ...inFolder('guide').filter((f) => f.endsWith('.html')).map((f) => `guide/${f}`)];
 const documents = new Map(pages.map((path) => [path, new JSDOM(readFileSync(join(out, path), 'utf8')).window.document]));
 
 test('A guide with a broken link, picture or list of pages isn’t built', () => {
@@ -89,9 +94,11 @@ test('A guide with a broken link, picture or list of pages isn’t built', () =>
     rmSync(folder, { recursive: true, force: true });
     cpSync('site/guide', join(folder, 'guide'), { recursive: true });
     change((name, edit) => { const path = join(folder, 'guide', name); writeFileSync(path, edit(existsSync(path) ? readFileSync(path, 'utf8') : '')); });
-    return buildGuide(join(folder, 'guide'), join(folder, 'out'));
+    return buildGuide(join(folder, 'guide'), join(folder, 'out'), { tasks }).length;
   };
   const add = (text) => (page) => `${page}\n${text}\n`;
+  const swap = (from, to) => (page) => { assert.ok(page.includes(from), from); return page.replace(from, to); };
+  let tasks = homeTasks(readFileSync('site/index.html', 'utf8'));
   try {
     assert.equal(build(() => {}), count);
     assert.throws(() => build((file) => file('voices.md', add('[Gone](nowhere.md)'))), /voices\.md:\d+: There’s no page nowhere\.md/);
@@ -101,30 +108,65 @@ test('A guide with a broken link, picture or list of pages isn’t built', () =>
     assert.throws(() => build((file) => file('voices.md', add('![The popup, spelled differently](images/Popup.webp)'))), /no picture images\/Popup\.webp/);
     assert.throws(() => build((file) => file('images/spare.webp', () => 'x')), /no page shows spare\.webp/);
     assert.throws(() => build((file) => file('extra.md', () => '# Extra\n\nA page.')), /extra\.md isn’t in contents\.json/);
+    assert.throws(() => build((file) => file('contents.json', swap('"page": "voices", "title"', '"page": "voices", "titel"'))), /doesn’t give voices a title/);
+    assert.throws(() => build((file) => file('contents.json', swap('"download-a-voice":', '"download-a-vioce":'))), /offline has no section #download-a-vioce/);
+    assert.throws(() => build((file) => file('voices.md', add('[Gone](samples/nothing.pdf)'))), /There’s no sample nothing\.pdf/);
+    assert.throws(() => build((file) => file('samples/spare.pdf', () => 'x')), /no page links to spare\.pdf/);
+    assert.throws(() => build(() => rmSync(join(folder, 'guide/previews/voices.jpg'))), /no picture for a shared link to voices/);
+    tasks = [{ name: 'Fly', also: '', href: 'wings.html' }];
+    assert.throws(() => build(() => {}), /“Fly” leads to guide\/wings\.html, which isn’t there/);
   } finally { rmSync(folder, { recursive: true, force: true }); }
 });
 
 // Words in bold are the names of things on screen, so a button that's renamed in Tellry shows up here.
-const NOT_IN_TELLRY = ['Add to Chrome', 'Customize Chrome', 'Appearance', 'Developer mode', 'Load unpacked', 'Pre-release', 'A scanned PDF', 'A picture on a page', 'Anything on screen', 'In a file', 'Through Chrome sync'];
-test('Every button and setting the guide names is in Tellry', () => {
-  const even = (text) => text.replace(/\\?['’]/g, "'").replace(/\s+/g, ' ');
-  const words = readdirSync('src').filter((name) => /\.(js|html)$/.test(name)).map((name) => {
+const NOT_IN_TELLRY = ['Add to Chrome', 'Customize Chrome', 'Appearance', 'Developer mode', 'Load unpacked', 'Pre-release', 'A scanned PDF', 'A picture on a page', 'Anything on screen', 'In a file', 'Through Chrome sync',
+  "A PDF that's open in Chrome", 'A link to a PDF', 'A web page', 'Unmute site'];
+const even = (text) => text.replace(/\\?['’]/g, "'").replace(/\s+/g, ' ');
+let screens = null;
+/** Everything Tellry says on screen, and its code with it. */
+const onScreen = () => (screens ??= readdirSync('src').filter((name) => /\.(js|html)$/.test(name)).map((name) => {
     const text = readFileSync(join('src', name), 'utf8');
     return even(name.endsWith('.html') ? new JSDOM(text).window.document.body.textContent : text);
-  }).join(' ');
+  }).join(' '));
+test('Every button and setting the guide names is in Tellry', () => {
   for (const name of readdirSync('site/guide').filter((file) => file.endsWith('.md'))) {
     for (const [, bold] of readFileSync(join('site/guide', name), 'utf8').matchAll(/\*\*([^*]+)\*\*/g)) {
       for (const part of bold.split(' → ')) {
         const label = even(part).replace(/[.:]$/, '');
-        assert.ok(NOT_IN_TELLRY.includes(label) || words.includes(label), `${name} has “${label}” in bold, but Tellry doesn't say that. If it isn't a name on screen, take the bold off or add it to NOT_IN_TELLRY.`);
+        assert.ok(NOT_IN_TELLRY.includes(label) || onScreen().includes(label), `${name} has “${label}” in bold, but Tellry doesn't say that. If it isn't a name on screen, take the bold off or add it to NOT_IN_TELLRY.`);
       }
+    }
+  }
+});
+
+test('The practice windows follow a numbered list, and name buttons that are in Tellry', () => {
+  const scripts = readdirSync('site/guide/try').filter((name) => name.endsWith('.js'));
+  assert.ok(scripts.length > 4);
+  for (const name of scripts) {
+    const source = readFileSync(join('site/guide/try', name), 'utf8');
+    const says = [...source.matchAll(/say: (['`])(.*?)\1/g)].map((match) => match[2]).join(' ');
+    const names = [...says.matchAll(/<b>([^<$]+)<\/b>/g), ...source.matchAll(/\b(?:button|tool|popup|field)\('([^']+)'/g)].map((match) => match[1]);
+    for (const part of names.flatMap((label) => label.split(' → '))) {
+      const label = even(part).replace(/[.:]$/, '');
+      // “Next step” is the practice window's own, and Tellry puts the folder's name after “Folder · ”.
+      assert.ok(['Next step', 'Folder · The Clock'].includes(label) || onScreen().includes(label), `${name} has “${label}”, but Tellry doesn't say that.`);
+    }
+    if (name === 'walk.js') continue;
+    const document = documents.get(`guide/${name.replace('.js', '.html')}`), walks = source.split(/^walk\(/m).slice(1);
+    assert.ok(document && walks.length, name);
+    for (const walk of walks) {
+      let list = document.getElementById(/after: '([^']+)'/.exec(walk)[1]);
+      while (list && list.tagName !== 'OL') list = list.nextElementSibling;
+      const steps = [...walk.matchAll(/\bstep: (\d+)/g)].map((match) => Number(match[1]));
+      assert.ok(steps.every((step, i) => step >= (steps[i - 1] ?? 1)), `${name}: its steps are in order`);
+      assert.equal(steps.at(-1), list?.children.length, `${name}: it ends at the last step of the list`);
     }
   }
 });
 
 test('The site has every page of the guide, and none of its source', () => {
   assert.equal(inFolder('guide').filter((f) => f.endsWith('.html')).length, count);
-  assert.deepEqual(inFolder('guide').filter((f) => /\.md$|contents/.test(f)), []);
+  assert.deepEqual([...inFolder('guide'), ...inFolder('guide/previews')].filter((f) => /\.md$|contents|titles/.test(f)), []);
   assert.ok(published('guide/index.html') && published('guide/search.json') && published('guide/guide.js') && published('guide/guide.css'));
 });
 
@@ -160,6 +202,45 @@ test('Each page of the guide has one title, a description, and pictures with wor
     assert.equal(new Set(ids).size, ids.length, `${path} repeats an id`);
   }
   assert.equal(titles.size, count);
+});
+
+test('Search engines and shared links get each page’s own title, words and picture', () => {
+  const contents = JSON.parse(readFileSync('site/guide/contents.json', 'utf8')).flatMap((group) => group.pages);
+  const made = JSON.parse(readFileSync('site/guide/previews/titles.json', 'utf8'));
+  const sheet = readFileSync('docs/store-links.csv', 'utf8');
+  const meta = (document, name) => document.querySelector(`meta[name="${name}"], meta[property="${name}"]`)?.content;
+  for (const { page, title, about, campaign } of contents) {
+    const document = documents.get(`guide/${page}.html`), here = `${SITE}guide/${page === 'index' ? '' : `${page}.html`}`;
+    assert.equal(document.title, title);
+    assert.ok(title.length <= 65, `${page}: a longer title is cut short in search results`);
+    assert.equal(meta(document, 'description'), about);
+    assert.ok(about.length >= 90 && about.length <= 170, `${page}: its description is ${about.length} letters long`);
+    assert.equal(document.querySelector('link[rel=canonical]').href, here);
+    assert.equal(meta(document, 'og:url'), here);
+    assert.equal(meta(document, 'og:image'), `${SITE}guide/previews/${page}.jpg`);
+    assert.equal(made[page], title, `The picture for a shared link to ${page} shows an old title. Run node scripts/capture-previews.mjs ${page}`);
+    assert.deepEqual(jpegSize(readFileSync(join(out, `guide/previews/${page}.jpg`))), [1200, 630]);
+    const trail = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).itemListElement;
+    assert.equal(trail.at(-1).item, here);
+    for (const link of document.querySelectorAll('.get, .new-here .primary')) assert.equal(link.href, storeLink(campaign));
+    assert.ok(sheet.includes(storeLink(campaign)), `docs/store-links.csv doesn’t have ${campaign} from the guide`);
+    assert.equal(Boolean(document.querySelector('.new-here')), page !== 'install');
+  }
+  assert.deepEqual(Object.keys(made).sort(), contents.map(({ page }) => page).sort());
+});
+
+test('The sitemap lists every page that’s for reading', () => {
+  const listed = [...readFileSync(join(out, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  const wanted = pages.filter((path) => path !== 'goodbye.html').map((path) => SITE + path.replace(/(^|\/)index\.html$/, '$1'));
+  assert.deepEqual(listed.sort(), wanted.sort());
+  for (const path of pages) if (path !== 'goodbye.html') assert.ok(listed.includes(documents.get(path).querySelector('link[rel=canonical]').href), path);
+});
+
+test('The samples are small, and offered as downloads', () => {
+  for (const name of inFolder('guide/samples')) assert.ok(statSync(join(out, 'guide/samples', name)).size < 1_000_000, name);
+  const links = [...documents.values()].flatMap((document) => [...document.querySelectorAll('article a[href^="samples/"]')]);
+  assert.ok(links.length >= 4);
+  for (const link of links) assert.equal(link.hasAttribute('download'), /\.(pdf|epub|m4b)$/.test(link.getAttribute('href')), link.outerHTML);
 });
 
 test('“Edit this page” opens the page’s own source', () => {

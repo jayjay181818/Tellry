@@ -29,8 +29,8 @@ export function cancelledError(label) {
   return Object.assign(new Error(`${label}: cancelled.`), { cancelled: true });
 }
 
-// A pause that a cancel cuts short, so a stopped reading never sends one more request.
-function pause(ms, signal, label) {
+/** A pause that a cancel cuts short, so a stopped reading never sends one more request. */
+export function pause(ms, signal, label) {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) return reject(cancelledError(label));
     const timer = setTimeout(() => {
@@ -115,6 +115,13 @@ async function request(url, init, label, options = {}) {
 // (`mayHaveBeenBilled`), and pressing Play again is the listener's choice. `singleAttempt`: one
 // try only (an export's clip, which the export itself retries or stops on).
 const retryIfUnbilled = (error) => error.retryable === true && error.status === 429;
+/**
+ * Whether a service plainly turned a request away at a limit that soon passes: no audio was made and
+ * nothing is owed, so an export can wait and ask again (export-waits.js). Not a used-up quota or a day's
+ * limit, nor anything that may have been billed.
+ */
+export const turnedAway = (error) => error?.retryable === true && !error.cancelled && !error.responseStarted
+  && error.billedMs === undefined && (error.status === 429 || error.code === 'rate-limit');
 const mayHaveBeenBilled = (error) => !error.cancelled && !(error.status >= 400 && error.status < 500);
 
 // `signal`: lets the caller cancel (a stopped reading, the Test button, an export), which fails with a `cancelled` error.
@@ -407,7 +414,9 @@ async function openaiRealtimeSpeech({ apiKey, model, voice, instructions }, text
   const session = { model, voice: OPENAI_REALTIME_VOICES.includes(voice) ? voice : 'marin', instructions };
   const speakOnce = async () => {
     // The key request has had its retries already (see request), so its errors go straight to the player.
-    const token = await clientSecret(model, apiKey, label, options).catch((error) => { throw Object.assign(error, { retryable: false }); });
+    // An export's had none: it decides for itself (turnedAway).
+    const token = await clientSecret(model, apiKey, label, options)
+      .catch((error) => { throw options.singleAttempt ? error : Object.assign(error, { retryable: false }); });
     await requireRemoteSpeech();
     return readAloud(token, session, text, label, options.signal);
   };
@@ -530,6 +539,12 @@ function interrupted(response, label) {
   const error = new Error(`${label}: the model stopped before it finished reading (${status || 'incomplete'}: ${reason}).`);
   error.detail = JSON.stringify(response, null, 2).slice(0, 4000);
   error.code = 'bad-response';
+  // A limit per minute can end a response before it starts. Its usage is what's billed: none, so it
+  // can be asked for again. finish() adds billedMs if any audio came.
+  if (details.error?.code === 'rate_limit_exceeded' && !(response.usage?.total_tokens > 0)) {
+    error.code = 'rate-limit';
+    error.retryable = true;
+  }
   return error;
 }
 

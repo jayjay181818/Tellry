@@ -1,0 +1,30 @@
+name: I removed Tellry
+description: Tell us why in a sentence or two. It helps us decide what to fix next.
+title: "Why I removed Tellry: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us. This will be public, so please leave out **API keys**, passwords and
+        private addresses.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What were you trying to do, and what got in the way? One line is enough.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Tellry version
+      description: The page that opened after you removed Tellry may have filled this in. You can leave it empty.
+
+  - type: input
+    id: computer
+    attributes:
+      label: Browser and computer
+      description: If it might matter.
+      placeholder: Chrome on a Windows laptop

@@ -91,7 +91,8 @@ function timingsFor(text, step = 0.5, source = 'estimate') {
 const OPENAI = { engine: 'openai', openai: { model: 'gpt-4o-mini-tts' } };
 
 test('with word highlighting on, the word being spoken is marked as the clip plays, and the sentence follows the words', async () => {
-  const page = fixture({ ...OPENAI, highlightWords: true });
+  // Not OPENAI: from 6 January 2027 that's a Realtime model, which is sent longer clips.
+  const page = fixture({ engine: 'gemini', highlightWords: true });
   try {
     await until(() => page.css().includes('::highlight(ai-reader-word)'), 'the word style');
     page.control('toggle');

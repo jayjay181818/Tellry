@@ -14,7 +14,7 @@
 // that package, both as they are and as Narro trims them; it exits 1 if what Narro would ship
 // differs.
 
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -77,12 +77,22 @@ console.log(`espeak-ng-source.tar.gz ${source.length} bytes, sha256 ${sha256(sou
 
 // --- The build -------------------------------------------------------------------------------------
 const volume = (from, to, readOnly = true) => ['-v', `${from}:${to}${readOnly ? ':ro' : ''}`];
-for (const stage of ['data', 'wasm']) run('docker', ['build', '-q', '-f', join(KIT, `Dockerfile.${stage}`), '-t', `narro-espeak-${stage}`, KIT], { capture: true });
 for (const dir of ['data', 'emscripten', 'package']) {
   mkdirSync(join(work, dir), { recursive: true });
 }
-run('docker', ['run', '--rm', ...volume(join(work, 'in'), '/in'), ...volume(KIT, '/kit'), ...volume(join(work, 'data'), '/out', false), 'narro-espeak-data', 'sh', '/kit/data.sh']);
-run('docker', ['run', '--rm', ...volume(join(work, 'in'), '/in'), ...volume(join(work, 'data'), '/data'), ...volume(KIT, '/kit'), ...volume(join(work, 'emscripten'), '/out', false), 'narro-espeak-wasm', 'sh', '/kit/wasm.sh']);
+function docker(...dockerArgs) {
+  return new Promise((done, fail) => {
+    spawn('docker', dockerArgs, { stdio: ['ignore', 'inherit', 'inherit'] }).once('error', fail)
+      .once('close', (code, signal) => (code === 0 ? done() : fail(new Error(`docker ${dockerArgs.join(' ')} failed (${code ?? signal})`))));
+  });
+}
+const image = (stage) => docker('build', '-q', '-f', join(KIT, `Dockerfile.${stage}`), '-t', `narro-espeak-${stage}`, KIT);
+// The two images have nothing in common, so Emscripten's is made while the data is compiled.
+await Promise.all([
+  image('data').then(() => docker('run', '--rm', ...volume(join(work, 'in'), '/in'), ...volume(KIT, '/kit'), ...volume(join(work, 'data'), '/out', false), 'narro-espeak-data', 'sh', '/kit/data.sh')),
+  image('wasm'),
+]);
+await docker('run', '--rm', ...volume(join(work, 'in'), '/in'), ...volume(join(work, 'data'), '/data'), ...volume(KIT, '/kit'), ...volume(join(work, 'emscripten'), '/out', false), 'narro-espeak-wasm', 'sh', '/kit/wasm.sh');
 
 // --- Echogarden's edit -----------------------------------------------------------------------------
 // 0.3.5's espeak-ng.js has the fork's pre.js (the data file's location) replaced by hand with a later

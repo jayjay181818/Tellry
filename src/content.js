@@ -512,20 +512,23 @@ function main() {
     deleteAllHighlights('ai-reader-word');
   }
 
-  // Characters start..end of the clip's spoken text, mapped back to original page offsets and
-  // marked on the page; the sentence holding them is returned (-1 if none).
-  function showWord(start, end) {
+  // Characters start..end of the clip's spoken text, mapped back to original page offsets:
+  // { sentence, start, end }, or null if there are none.
+  function placeOf(start, end) {
     const { chunk } = state;
-    if (!chunk || !showWords) return -1;
     const mapped = chunk.map ? locateInSpokenChunk(chunk.map, start, end) : null;
-    const at = mapped
-      ? { sentence: mapped.sentence, start: mapped.start, end: mapped.end }
-      : (() => {
-        const hit = locateInChunk(state.sentences, chunk.start, chunk.end, start);
-        if (!hit) return null;
-        const len = state.sentences[hit.sentence]?.text?.length ?? 0;
-        return { sentence: hit.sentence, start: hit.offset, end: Math.min(len, hit.offset + end - start) };
-      })();
+    if (mapped) return mapped;
+    const hit = locateInChunk(state.sentences, chunk.start, chunk.end, start);
+    if (!hit) return null;
+    const len = state.sentences[hit.sentence]?.text?.length ?? 0;
+    return { sentence: hit.sentence, start: hit.offset, end: Math.min(len, hit.offset + end - start) };
+  }
+
+  // Characters start..end of the clip's spoken text, marked on the page; the sentence holding them
+  // is returned (-1 if none).
+  function showWord(start, end) {
+    if (!state.chunk || !showWords) return -1;
+    const at = placeOf(start, end);
     if (!at) return -1;
     const sentence = state.sentences[at.sentence];
     const rangeDoc = sentence?.range?.startContainer?.ownerDocument ?? document;
@@ -546,8 +549,9 @@ function main() {
       // The ruler moves down line by line with the words.
       if (display.ruler && ruler) ruler.follow(range, sentence.el);
       // So does the view, through a sentence too tall to be seen whole, unless the reader just
-      // scrolled away themselves, or the marks are only being put back (remark).
-      if (state.settings?.autoScroll && !quietMarks && performance.now() - userScrolledAt > USER_SCROLL_MS) {
+      // scrolled away themselves, the marks are only being put back (remark), or the view is
+      // waiting further on (viewFollows).
+      if (state.settings?.autoScroll && !quietMarks && at.sentence >= viewIdx && performance.now() - userScrolledAt > USER_SCROLL_MS) {
         keepInView(range, sentence.el, { sentence: sentence.range, reduced: reducedMotion() });
       }
     } else {
@@ -1006,6 +1010,7 @@ function main() {
     state.word = null;
     resetClock();
     clearWord();
+    viewIdx = i;
     ui.newClip();
     if (first) ui.setBuffer({ total: 1 }); // empty until the offscreen document reports
     setStatus('loading');
@@ -1181,10 +1186,38 @@ function main() {
     return clips[res?.index] ?? null;
   }
 
+  // Until a clip's word timings and its real length are known, how far through it the voice is can
+  // only be guessed, and the guess can run ahead. Once it's put right the marks step back, but the
+  // view doesn't go up the page with them if the voice is about to reach the sentence it's at: it
+  // would only come straight down again.
+  const VIEW_WAIT = 5; // seconds of listening
+  let viewIdx = 0; // the sentence of this clip the view last went to
+
+  // Whether the view goes to sentence `i` with the voice, rather than wait for it further on.
+  function viewFollows(i) {
+    if (i < viewIdx && secondsUntil(viewIdx) <= VIEW_WAIT) return false;
+    viewIdx = i;
+    return true;
+  }
+
+  // Seconds until the voice reaches sentence `i` of its clip (NaN if that can't be told).
+  function secondsUntil(i) {
+    const starts = timedWords()
+      ? state.words.words.find((word) => placeOf(word.start, word.end)?.sentence >= i)?.time
+      : endsAt(i - 1) * state.chunk.duration;
+    return (starts - clockNow()) / (state.rate || 1);
+  }
+
+  // How far through the clip (0–1) its sentence `i` ends, by its share of the spoken text.
+  function endsAt(i) {
+    const { chunk } = state;
+    return chunk.map?.parts?.length ? spokenSentenceEndFraction(chunk.map, i) : sentenceEndFraction(state.sentences, chunk.start, chunk.end, i);
+  }
+
   // The sentence being read is now `i`, inside the clip playing.
   function moveTo(i) {
     state.idx = i;
-    highlight(i);
+    highlight(i, { scroll: viewFollows(i) });
     ui.render();
     rememberPosition();
     reportStatus(); // the popup follows the sentence
@@ -1205,10 +1238,7 @@ function main() {
     // turn the page when the second-to-last sentence has about EARLY_TURN_LEAD seconds left.
     const last = state.sentences.length - 1;
     if (kindle && chunk.end === last && chunk.start < last) {
-      const frac = chunk.map?.parts?.length
-        ? spokenSentenceEndFraction(chunk.map, last - 1)
-        : sentenceEndFraction(state.sentences, chunk.start, chunk.end, last - 1);
-      const secondLastEnds = frac * duration;
+      const secondLastEnds = endsAt(last - 1) * duration;
       if ((secondLastEnds - time) / (state.rate || 1) <= EARLY_TURN_LEAD) turnEarly();
     }
   }

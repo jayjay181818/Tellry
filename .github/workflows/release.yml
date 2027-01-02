@@ -21,6 +21,23 @@ on:
 permissions: {}
 
 jobs:
+  # The tests and the build don't need each other, so they run side by side. Nothing is published
+  # unless both pass.
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false # as for the build below
+      - run: npm ci --ignore-scripts
+      - run: npm test
+
   build:
     runs-on: ubuntu-latest
     permissions:
@@ -32,7 +49,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           # A release is built from a clean install, not from a cache other runs could have filled.
@@ -54,15 +71,25 @@ jobs:
             exit 1
           fi
           echo "version=$pkg" >> "$GITHUB_OUTPUT"
-      - run: npm test
-      - name: Build, check and package the extension
-        run: npm run package
-      - name: Rebuild eSpeak from its pinned source and package that source
+      # The extension and eSpeak are built from separate sources into separate folders, so they are
+      # built at the same time. The last command compares the eSpeak in both.
+      - name: Build, check and package the extension, and rebuild eSpeak from its pinned source
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           work="$RUNNER_TEMP/narro-espeak"
-          node scripts/build-espeak.mjs --work "$work" --compare node_modules/@echogarden/espeak-ng-emscripten
+          node scripts/build-espeak.mjs --work "$work" --compare node_modules/@echogarden/espeak-ng-emscripten \
+            > "$RUNNER_TEMP/espeak.log" 2>&1 &
+          espeak=$!
+          extension=0
+          npm run package || extension=$?
+          rebuilt=0
+          wait "$espeak" || rebuilt=$?
+          echo "::group::eSpeak rebuild (exit $rebuilt)"
+          cat "$RUNNER_TEMP/espeak.log"
+          echo "::endgroup::"
+          if [ "$extension" -ne 0 ]; then echo "::error::npm run package failed ($extension)"; exit 1; fi
+          if [ "$rebuilt" -ne 0 ]; then echo "::error::The eSpeak rebuild failed ($rebuilt)"; exit 1; fi
           bash scripts/package-espeak-source.sh "$work" "tellry-espeak-source-$VERSION.tar.gz"
       - name: Write the checksums and release notes
         id: notes
@@ -86,7 +113,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: build
+    needs: [test, build]
     if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { synthesize, cacheKey, googleLimit, serverMessage, hideKey } from '../src/engines.js';
+import { withClock } from './helpers/with-clock.js';
+import { synthesize, cacheKey, googleLimit, turnedAway, serverMessage, hideKey } from '../src/engines.js';
 import { failureReason } from '../src/fallback.js';
 
 // Records requests and answers with a fixed response.
@@ -71,23 +72,6 @@ const stallMidBody = (_url, init) => new Response(new ReadableStream({
     init.signal.addEventListener('abort', () => controller.error(new DOMException('The operation was aborted.', 'AbortError')));
   },
 }), { status: 200 });
-
-// Runs `promise` to completion with mocked timers, moving the clock forward a second at a time.
-async function withClock(t, start) {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
-  let settled = false;
-  const promise = start().finally(() => { settled = true; });
-  promise.catch(() => {});
-  try {
-    for (let i = 0; i < 1000 && !settled; i++) {
-      await new Promise((resolve) => setImmediate(resolve));
-      t.mock.timers.tick(1000);
-    }
-    return await promise;
-  } finally {
-    t.mock.timers.reset();
-  }
-}
 
 test('Cloud requests: a request that never responds is retried, then fails instead of waiting forever', async (t) => {
   const calls = fakeFetch(stall);
@@ -410,6 +394,26 @@ test('OpenAI Realtime: a response that stops short of finished is an error, not 
     await assert.rejects(synthesize(realtime(), 'Hello.'), /OpenAI: the model stopped before it finished reading \(incomplete: max_output_tokens\)/);
   } finally {
     ws.restore();
+  }
+});
+
+test('OpenAI Realtime: a response turned away at a limit, with nothing used, can be asked for again', async () => {
+  keyFetch();
+  for (const [what, usage, audio, code] of [
+    ['nothing made', undefined, false, 'rate-limit'], ['nothing used', { total_tokens: 0 }, false, 'rate-limit'],
+    ['something used', { total_tokens: 12 }, false, 'bad-response'], ['some audio sent', undefined, true, 'rate-limit'],
+  ]) {
+    const ws = fakeWebSocket((socket) => {
+      if (audio) socket.receive({ type: 'response.output_audio.delta', delta: b64(0, 0) });
+      socket.receive({ type: 'response.done', response: { status: 'failed', usage, status_details: { type: 'failed', error: { code: 'rate_limit_exceeded', message: 'Slow down.' } } } });
+    });
+    try {
+      const error = await synthesize(realtime(), 'Hello.', { singleAttempt: true }).then(() => null, (e) => e);
+      assert.equal(error.code, code, what);
+      assert.equal(turnedAway(error), code === 'rate-limit' && !audio, `${what}: even a moment of audio was charged for`);
+    } finally {
+      ws.restore();
+    }
   }
 });
 

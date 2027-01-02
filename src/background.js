@@ -33,6 +33,7 @@ import {
   shareUsage, collectUsage, isUsageSyncChange, SHARE_ALARM, SHARE_MINUTES, SHARE_STATE_KEY,
 } from './usage-share.js';
 import { followActionIcon } from './action-icon.js';
+import { followUninstall } from './uninstall-page.js';
 import { ttsWordSpan, voiceReportsWords, textLang as pageLang } from './word-timing.js';
 import { createReadingQueue, originPattern, queueUrl } from './reading-queue.js';
 import { protectedQueue } from './reading-crypto.js';
@@ -1839,6 +1840,9 @@ settleEngineChoice();
 // --- Theme colour (accent-colours.js): the toolbar icon in it (action-icon.js) ---
 // Nothing is drawn with the default colour: the packaged icon shows.
 followActionIcon();
+
+// --- After Tellry is removed (uninstall-page.js): the page Chrome opens, asking why ---
+followUninstall();
 
 // --- Preference sync (pref-sync.js) ---
 // Off unless turned on in the settings. A reconcile runs a second after the settings or the synced

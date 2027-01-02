@@ -31,7 +31,8 @@ test('a Realtime model never keeps a voice from the speech endpoint that it lack
   assert.equal((await getSettings()).openai.voice, 'marin');
 });
 
-test('choices that are still offered are left alone', async () => {
+test('choices that are still offered are left alone', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 11, 15) }); // before gpt-4o-mini-tts shuts down on 6 January 2027
   stored({ openai: { model: 'gpt-4o-mini-tts', voice: 'nova' }, gemini: { model: 'gemini-3.8-flash-lite-tts', voice: 'Aoede' }, elevenlabs: { model: 'eleven_v4' } });
   const settings = await getSettings();
   assert.equal(settings.elevenlabs.model, 'eleven_v4');

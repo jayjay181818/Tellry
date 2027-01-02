@@ -15,9 +15,9 @@ About 36 seconds at 1920×1080, 30 fps:
 5. **Start from…**: pick a sentence with the mouse and reading starts there.
 6. End card: "Free and open source" and github.com/jayjay181818/Tellry.
 
-It writes, in `docs/`, what the README and the landing page use: `demo.mp4` (H.264, no audio,
-`+faststart`), `demo-poster.jpg` (the landing page's poster) and `demo-readme.jpg` (the README's
-picture, with a play button, linking to the video on the landing page).
+It writes, in `docs/`: `demo.mp4` (H.264, no audio, `+faststart`), which is published with the
+website, `demo-readme.jpg` (the README's picture, with a play button, which opens that video) and
+`demo-poster.jpg` (the same without the button, for anywhere that needs one).
 
 ## Render
 

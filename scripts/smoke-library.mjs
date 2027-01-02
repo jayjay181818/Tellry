@@ -1,11 +1,11 @@
 // Real profile restart, synthetic local text and loopback speech only.
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { libraryId } from '../src/library.js';
 import { fingerprint } from '../src/positions.js';
-import { launchWithExtension, openSettings, startServer, until } from './smoke-kit.mjs';
+import { launchWithExtension, openSettings, removeFolder, startServer, until } from './smoke-kit.mjs';
 import { libraryExtension, savedItems } from './smoke-library-data.mjs';
 
 const extension = libraryExtension(process.argv[2] || 'dist');
@@ -267,7 +267,7 @@ try {
 } finally {
   try { await run?.close(); } finally {
     await server.close();
-    rmSync(userDataDir, { recursive: true, force: true, maxRetries: 3 });
-    rmSync(extension, { recursive: true, force: true });
+    removeFolder(userDataDir);
+    removeFolder(extension);
   }
 }

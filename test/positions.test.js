@@ -61,7 +61,6 @@ test('concurrent saves and removals from different tabs keep every change', asyn
 // --- In the page: a web article ---
 
 const bundle = (await build({ entryPoints: ['src/content.js'], bundle: true, write: false, format: 'iife', platform: 'browser', target: 'chrome116' })).outputFiles[0].text;
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function article(storage, url = 'https://example.com/article#intro') {
   const dom = new JSDOM('<!doctype html><html><head></head><body><p>Boats left early. Gulls stayed behind. Wind rose by noon. Rain came later.</p></body></html>', {
@@ -152,35 +151,35 @@ test('a recent item can resume a paused page but never start it or read a differ
   await t.waitFor(() => assert.equal(p.speaks().length, 2));
 });
 
-test('reading resumes where it stopped on the page, and finishing clears it', async () => {
+test('reading resumes where it stopped on the page, and finishing clears it', async t => {
   const storage = memoryStorage({ settings: { engine: 'system' } });
-  let page = article(storage);
-  page.message({ type: 'control', action: 'toggle' });
-  await wait(50);
-  let spoken = page.speaks().at(-1);
-  page.message({ type: 'tts-event', event: 'ended', seq: spoken.seq });
-  await wait(20);
-  spoken = page.speaks().at(-1);
-  page.message({ type: 'tts-event', event: 'ended', seq: spoken.seq });
-  await wait(20);
-  assert.equal(page.speaks().at(-1).text, 'Wind rose by noon.');
-  page.message({ type: 'control', action: 'stop' });
-  page.dom.window.close();
+  const key = 'https://example.com/article';
+  const first = article(storage);
+  first.message({ type: 'control', action: 'toggle' });
+  for (let count = 1; count <= 2; count++) {
+    await t.waitFor(() => assert.equal(first.speaks().length, count));
+    first.message({ type: 'tts-event', event: 'ended', seq: first.speaks().at(-1).seq });
+  }
+  await t.waitFor(() => assert.equal(first.speaks().length, 3));
+  assert.equal(first.speaks().at(-1).text, 'Wind rose by noon.');
+  first.message({ type: 'control', action: 'stop' });
+  first.dom.window.close();
 
-  // Later: the same page (different #fragment) resumes at the saved sentence.
-  page = article(storage);
+  // The worker saves asynchronously. Wait for the third sentence to reach storage
+  // before reopening the page with a different fragment.
+  await t.waitFor(async () => assert.equal((await loadPosition(storage, key))?.index, 2));
+  const page = article(storage, key + '#later');
+  t.after(() => page.dom.window.close());
   page.message({ type: 'control', action: 'toggle' });
-  await wait(50);
-  assert.equal(page.speaks().at(-1).text, 'Wind rose by noon.');
-  await wait(400); // status text is coalesced and cross-faded
-  assert.equal(page.info(), 'Resuming where you left off');
+  await t.waitFor(() => assert.equal(page.speaks().length, 1));
+  assert.equal(page.speaks()[0].text, 'Wind rose by noon.');
+  await t.waitFor(() => assert.equal(page.info(), 'Resuming where you left off'));
 
   // Read to the end: the saved position is cleared.
-  for (let i = 0; i < 2; i++) {
-    page.message({ type: 'tts-event', event: 'ended', seq: page.speaks().at(-1).seq });
-    await wait(20);
-  }
-  assert.equal(await loadPosition(storage, 'https://example.com/article'), null);
+  page.message({ type: 'tts-event', event: 'ended', seq: page.speaks()[0].seq });
+  await t.waitFor(() => assert.equal(page.speaks().length, 2));
+  assert.equal(page.speaks()[1].text, 'Rain came later.');
+  page.message({ type: 'tts-event', event: 'ended', seq: page.speaks()[1].seq });
+  await t.waitFor(async () => assert.equal(await loadPosition(storage, key), null));
   page.message({ type: 'control', action: 'stop' });
-  page.dom.window.close();
 });

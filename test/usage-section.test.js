@@ -70,7 +70,8 @@ test('mounts into an empty panel with only the page\'s context: its own markup, 
   assert.match(other.id, /^narro-section-\d+$/, 'a panel without an id gets one, for its elements');
 });
 
-test('the entry settings-sections.js lists: id, label, icon, and a mount that needs nothing else', async () => {
+test('the entry settings-sections.js lists: id, label, icon, and a mount that needs nothing else', async (t) => {
+  t.mock.method(Date, 'now', () => NOW); // it opens on this month: the one the counts are in
   assert.deepEqual({ id: usageSection.id, label: usageSection.label, icon: usageSection.icon }, { id: 'usage', label: 'Usage & spend', icon: 'coin' });
   assert.match(usageSection.id, /^[a-z][a-z0-9-]*$/);
   env.local.data.set(USAGE_KEY, structuredClone(STORE));

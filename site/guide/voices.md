@@ -43,6 +43,24 @@ Choose **Language and region** here to enable a different language. The popup of
 
 You can change voice while Tellry is reading.
 
+## Use a voice you heard on our website
+
+The voices on [our home page](https://jayjay181818.github.io/Tellry/) are from Phonon. They're free and run on your computer.
+
+1. Open **Settings → Voices** and choose **Phonon**.
+2. Under **Voice**, pick the one you liked.
+
+| On the website | In Tellry |
+|---|---|
+| Reuben | Reuben (UK M) |
+| Imogen | Imogen (UK F) |
+| Harper | Harper (US F) |
+| Russell | Russell (US M) |
+| The Snow Queen | The Snow Queen (character) |
+| The Thing Under the Stairs | The Thing Under the Stairs (character) |
+
+Phonon downloads 65 MB the first time you use it, and then 0.3 MB for each voice.
+
 ## Compare two voices
 
 **Settings → Voices → Compare voices** plays the same passage in two Kokoro, Phonon or Supertonic voices. It doesn't change your own voice.

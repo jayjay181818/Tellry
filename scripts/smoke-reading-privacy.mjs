@@ -1,10 +1,10 @@
 // Start with synthetic 3.5 data in a disposable Chrome profile. No user profile,
 // outside network or paid provider is used. Exercise upgrades and Incognito.
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launchWithExtension, openSettings, startServer, copyExtension, until } from './smoke-kit.mjs';
+import { launchWithExtension, openSettings, startServer, copyExtension, until, removeFolder } from './smoke-kit.mjs';
 import { libraryId } from '../src/library.js';
 import { localDocId } from '../src/reader-doc.js';
 
@@ -187,5 +187,5 @@ try {
 } finally {
   await run?.close();
   await server.close();
-  for (const dir of [extension, userDataDir]) rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+  for (const dir of [extension, userDataDir]) removeFolder(dir);
 }

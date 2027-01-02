@@ -1,10 +1,10 @@
-# Tellry 4.10.1 — Chrome Web Store submission guide
+# Tellry 4.11.0 — Chrome Web Store submission guide
 
-Compared with 4.10.0, only the version changes in the manifest. This update improves how Tellry handles voice service limits, retries and model changes. Check the final ZIP and dashboard declarations before submitting. The [reviewer notes](REVIEWER_NOTES.md) include checks that need no account or paid service.
+Compared with 4.10.1, the manifest has a new version, `description` and `homepage_url`. Permissions are the same. This update links Settings and Reader view to the guide, asks why when someone removes Tellry, and stops the page scrolling back and forth. The new listing text goes in the same submission. Check the final ZIP and dashboard declarations before submitting. The [reviewer notes](REVIEWER_NOTES.md) include checks that need no account or paid service.
 
 ## For the next submission with Google Cloud TTS
 
-Keep the 4.10.1 listing below as the release record. Before submitting a build with this provider, publish and verify the updated privacy page, check the dashboard disclosures and add the following to the listing under “Choose how you listen”.
+Keep the 4.11.0 listing below as the release record. Before submitting a build with this provider, publish and verify the updated privacy page, check the dashboard disclosures and add the following to the listing under “Choose how you listen”.
 
 > Google Cloud Text-to-Speech is optional and uses your own Cloud API key. It starts in English. Choose another language in Settings. Tellry can request the voice list without sending reading text. Google receives the text it speaks and may charge for speech.
 
@@ -14,14 +14,24 @@ The existing optional host permissions cover access to https://texttospeech.goog
 
 **Category:** Productivity (Accessibility is also a reasonable alternative)
 
+**Homepage URL:** `https://jayjay181818.github.io/Tellry/` (the home page, where people can hear Tellry before they add it)
+
 **Short description**
 
-Read the current webpage aloud with natural AI or on-device voices, with sentence highlighting and resume.
+The store takes this from `description` in `manifest.json`, so it changes only with a new version.
 
-**Detailed description** (plain text for the listing)
+Read web pages, PDFs and EPUBs aloud with sentence highlighting. Free voices work offline after download. No account needed.
+
+**Detailed description** (plain text for the listing; it can change without a new version, but the store reviews it)
+
+Don’t add long lists of file types, sites or services. On 30 December 2026 the store’s automatic check rejected 4.11.0 within minutes for [excessive keywords](https://developer.chrome.com/docs/webstore/troubleshooting#keyword-stuffing), because one sentence named six file types. The package itself was fine.
 
 ```text
-Tellry reads text aloud and highlights the current sentence on supported pages. Click the toolbar icon and choose Read this page, or select a passage to hear just that part. You can choose to remember where you stopped. Tellry saves recent titles, addresses and positions on this device. Turn this off or clear history in Reading settings.
+Tellry is a free text-to-speech extension for Chrome. It reads web pages, PDFs, EPUBs and other documents aloud and highlights each sentence as you listen. The free voices work offline once they have downloaded, and you don’t need an account.
+
+Hear it before you install: https://jayjay181818.github.io/Tellry/
+
+Click the toolbar icon and choose Read this page, or select a passage to hear just that part. You can choose to remember where you stopped. Tellry saves recent titles, addresses and positions on this device. Turn this off or clear history in Reading settings.
 
 Follow along at your own pace
 
@@ -31,11 +41,11 @@ Comments under an article are skipped when the page marks them clearly. Turn thi
 
 Read your documents
 
-Open an article or a document in Reader view and adjust the font, spacing and line length. Tellry can recognise text in scanned pages on your computer. You can also listen to an open Google Doc without saving a separate file.
+Open a document in Reader view, or paste your own text. The guide lists the file types it can read. Adjust the font, spacing and line length, and choose a dyslexia-friendly typeface if it helps. Tellry can recognise text in scanned pages on your computer. You can also listen to an open Google Doc without saving a separate file.
 
 Choose how you listen
 
-The default voice runs in your browser. Once the model is cached, it can read offline. You don’t need a Tellry account. Phonon adds 42 more English voices that run in your browser, using your graphics card when it can. Downloaded voices prepare audio ahead of you, and you choose how far. You can also add pauses between sentences, paragraphs and table rows.
+The default voice runs in your browser. Once the model is cached, it can read offline. Phonon adds 42 more English voices that run in your browser, using your graphics card when it can. Downloaded voices prepare audio ahead of you, and you choose how far. You can also add pauses between sentences, paragraphs and table rows.
 
 You can also use a system voice, connect a cloud provider with your own API key, or choose a speech server. Online voices and servers receive the text they speak, including any messages or recognised text you ask them to read. Cloud providers may charge for speech. You can check estimated spending and set a monthly limit in settings.
 
@@ -59,9 +69,14 @@ Choose Save draft to keep edits encrypted in this Chrome profile. Load the draft
 
 Tellry is free and open source. It is an independent fork of Narro by swrdfish.
 
+The Tellry extension has no analytics or tracking. The Chrome Web Store gives the developer aggregate reports on listing visits, referrals and installs. These reports do not include what you read or how you use Tellry.
+
+Guide: https://jayjay181818.github.io/Tellry/guide/
 Privacy policy: https://jayjay181818.github.io/Tellry/privacy.html
 Source code and licences: https://github.com/jayjay181818/Tellry/releases
 ```
+
+For links **to** this listing, use the [store link guide](../docs/store-links.md). Keep the website, guide, privacy, support and source links **on** the listing untagged.
 
 ## Assets to upload
 
@@ -109,7 +124,7 @@ Review these six recommended categories against the package and [Chrome’s disc
 
 In-browser speech and OCR run locally. Cloud voices, online system voices and custom servers receive speech text, including when used as backups. OpenRouter also forwards text to the model provider. OCR images stay local. Voice previews use sample material and may contact a provider.
 
-Chrome sync is off by default. It can send preferences to Google, with saved server details and usage counts each optional. Keys require a separate, passphrase-encrypted upload. Reading positions, queue entries, transcripts and documents stay out of sync. Tellry has no analytics and does not sell data or use it for advertising.
+Chrome sync is off by default. It can send preferences to Google, with saved server details and usage counts each optional. Keys require a separate, passphrase-encrypted upload. Reading positions, queue entries, transcripts and documents stay out of sync. The extension contains no analytics or tracking and does not sell data or use it for advertising. Google manages aggregate listing, referral and installation reports through the Chrome Web Store. These reports are separate from the extension’s usage counters.
 
 Saved titles, URLs, progress, collections, bookmarks and notes stay local. Reader keeps extracted document text in IndexedDB only after confirmation. Optional Library backups use a separate password by default. Plain JSON requires confirmation. Both exclude offline text and API keys.
 
@@ -120,11 +135,15 @@ Saved titles, URLs, progress, collections, bookmarks and notes stay local. Reade
 - When the browser can’t open a folder, the finished book waits in Tellry’s private browser storage, unencrypted, until the user deletes it under **Files** or seven days pass.
 - Chrome's folder picker grants access to the chosen folder. Tellry checks matching numbered MP3s there before resuming. The user chooses the folder again on reopening. Finished files can include chapter names, title, author and cover art. Numbered MP3s also include a track fingerprint. Cover art stays local. Files remain until the user deletes them.
 
+## Why the declarations stay the same
+
+After someone removes Tellry, Chrome opens [a page on the project's website](https://jayjay181818.github.io/Tellry/goodbye.html) that asks why. `chrome.runtime.setUninstallURL` needs no permission. The address holds only the version number, so the permission justifications and data disclosure stay the same. The links to the guide have fixed addresses and send nothing until they're clicked.
+
 ## Manual submission checklist
 
 Publishing a GitHub release does not upload or submit anything to the Chrome Web Store.
 
-1. Download `tellry-4.10.1.zip` and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/jayjay181818/Tellry/releases). Compare the ZIP’s SHA-256 and run `gh attestation verify tellry-4.10.1.zip --repo jayjay181818/Tellry --signer-workflow jayjay181818/Tellry/.github/workflows/release.yml --source-ref refs/tags/v4.10.1`. Use the verified ZIP unchanged.
+1. Download `tellry-4.11.0.zip` and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/jayjay181818/Tellry/releases). Compare the ZIP’s SHA-256 and run `gh attestation verify tellry-4.11.0.zip --repo jayjay181818/Tellry --signer-workflow jayjay181818/Tellry/.github/workflows/release.yml --source-ref refs/tags/v4.11.0`. Use the verified ZIP unchanged.
 2. Check that the [public privacy policy](https://jayjay181818.github.io/Tellry/privacy.html) reflects the package. Review the listing, screenshots, permission justifications, disclosures and certifications together.
 3. Upload the verified ZIP as a draft, include the [reviewer notes](REVIEWER_NOTES.md) and submit for review manually.
 

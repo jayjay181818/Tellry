@@ -1,15 +1,18 @@
-# Tellry 4.10.1 reviewer notes
+# Tellry 4.11.0 reviewer notes
 
 ## New in this version
 
-- Only the version changed in the manifest since 4.10.0. The update adds no permissions or speech providers.
-- In **Settings → Voices**, select Google Gemini to see the age requirement and link to Google's terms. The player can wait for a per-minute limit to pass. Daily limits and account credit problems have separate messages.
-- Before 6 January 2027, selecting `gpt-4o-mini-tts` under OpenAI shows the upcoming model change and estimated cost in Settings. The player warns affected users when they read. Tellry remembers the retired model and dismissed notice in this browser profile.
-- When retrying a sentence, Tellry checks for key changes and avoids reusing a key that was removed, replaced or locked. The local checks below need no API key or paid service.
+- No permissions, host access or speech providers were added. Besides the version, two manifest fields changed. `description` is clearer, and `homepage_url` is now the project's website instead of its GitHub page.
+- Settings and Reader view link to the guide on that website. They are ordinary links with fixed addresses, opened only when someone clicks them. To see one, open **Settings → Voices** and look under the heading.
+- Removing the extension opens an optional feedback page on the project's website (`chrome.runtime.setUninstallURL`). The address contains the extension's version number and no user data. The page has no analytics. It links to a Google Form and to GitHub, and nothing is sent unless the person sends it.
+- While reading a long page, the page no longer scrolls back and forth when the highlight is slightly ahead of the voice.
 
 ## Other features to try
 
-- **Phonon** is a new English voice that runs in the browser. Choose it in **Settings → Voices** and read a page. It downloads 65 MB of model data from Hugging Face the first time, then works offline. No account is needed.
+- In **Settings → Voices**, select Google Gemini to see the age requirement and link to Google's terms. The player can wait for a per-minute limit to pass. Daily limits and account credit problems have separate messages.
+- Before 6 January 2027, selecting `gpt-4o-mini-tts` under OpenAI shows the upcoming model change and estimated cost in Settings. The player warns affected users when they read. Tellry remembers the retired model and dismissed notice in this browser profile.
+- When retrying a sentence, Tellry checks for key changes and avoids reusing a key that was removed, replaced or locked. The local checks below need no API key or paid service.
+- **Phonon** is an English voice that runs in the browser. Choose it in **Settings → Voices** and read a page. It downloads 65 MB of model data from Hugging Face the first time, then works offline. No account is needed.
 - **Skip comments** is on in **Settings → Reading → Article content**. Read an article that has comments under it, and the reading ends before them. Turn the switch off and read it again to hear them.
 - In **Settings → Reading → Read-ahead and pauses**, add a pause between sentences. While a downloaded voice reads, the player shows how much audio is ready.
 - If Chrome's folder picker isn't available, **Make audiobook** produces one file with a **Save audiobook** button.
@@ -76,7 +79,7 @@ Tellry reads text aloud. No account, API key or paid service is needed for the m
 
 ## Google Cloud TTS in the next build
 
-These steps apply only to a build that includes Google Cloud TTS. Version 4.10.1 does not include it.
+These steps apply only to a build that includes Google Cloud TTS. Version 4.11.0 does not include it.
 
 1. In a fresh profile, verify that Tellry starts with the local voice. In **Settings → Voices**, select **Google Cloud TTS**. Decline access and check that the previous voice remains selected.
 2. Select it again and allow access to the Google Cloud speech service. The English starter list is available without a key. The provider uses Tellry's existing key controls and remains separate from Gemini.

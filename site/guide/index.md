@@ -1,6 +1,6 @@
 # Tellry guide
 
-Tellry reads web pages, documents and books aloud and highlights each sentence as it goes. This guide shows you how to set it up and what everything does.
+Tellry is a free extension for Chrome that reads web pages, documents and books aloud. It highlights each sentence as it goes. This guide shows you how to set it up and what everything does.
 
 ## Hear your first page
 
@@ -14,6 +14,8 @@ Tellry reads web pages, documents and books aloud and highlights each sentence a
 ![An article being read: the current sentence is highlighted in yellow and a small player sits at the bottom of the page](images/player.webp "The page while Tellry reads it. The “ready” time is how much audio is waiting after the current clip.")
 
 The default voice, Kokoro, is free and runs on your own computer. You don't need an account or a key.
+
+Not installed it yet? [Our home page](https://jayjay181818.github.io/Tellry/) has a working copy of the player, so you can hear Tellry read before you add it.
 
 ## Find what you need
 
@@ -34,4 +36,4 @@ Press <kbd>/</kbd> to search the guide.
 
 ## Which version this describes
 
-This guide describes Tellry 4.10.1. To see your version, open **Settings → Shortcuts & help** and look under **Updates**. The Chrome Web Store can be behind while Google reviews an update, so your copy may not have everything here yet. The [list of changes](https://github.com/jayjay181818/Tellry/blob/master/CHANGELOG.md) says what came in each version.
+This guide describes Tellry 4.11. To see your version, open **Settings → Shortcuts & help** and look under **Updates**. The Chrome Web Store can be behind while Google reviews an update, so your copy may not have everything here yet. The [list of changes](https://github.com/jayjay181818/Tellry/blob/master/CHANGELOG.md) says what came in each version.

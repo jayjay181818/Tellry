@@ -41,7 +41,7 @@ The player shows a notice when you start reading with the affected model. Press 
 
 ## See what you've used
 
-**Settings → Usage & spend** counts the speech made and heard for each voice, and works out the cost from published prices. It's an estimate, so trust the service's own bill.
+**Settings → Usage & spend** counts the speech made and heard for each voice, and works out the cost from published prices. It's an estimate, so trust the service's own bill. The extension does not send these counts or estimates to Google Analytics.
 
 ![A usage summary with estimated spend, time generated, time heard and a chart by day](images/usage.webp "Usage is counted on your computer. It never includes what was read.")
 

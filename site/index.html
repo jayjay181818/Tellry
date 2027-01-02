@@ -3,231 +3,446 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tellry: read any web page aloud with natural AI voices</title>
-  <meta name="description" content="Tellry is a free, open-source Chrome extension that reads web pages aloud with natural AI voices and highlights each sentence. Use cloud voices with your own key, or voices that run entirely in your browser.">
-  <meta name="theme-color" content="#1a1917">
+  <title>Tellry: read web pages, PDFs and EPUBs aloud in Chrome</title>
+  <meta name="description" content="Tellry is a free text-to-speech extension for Chrome. It reads web pages, PDFs and EPUBs aloud and highlights each sentence. Free voices work offline, with no account. Try it on this page.">
+  <meta name="theme-color" content="#4fb56e">
+  <link rel="canonical" href="https://jayjay181818.github.io/Tellry/">
   <link rel="icon" href="tellry.svg" type="image/svg+xml">
   <link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="icon-128.png">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Tellry: read any web page aloud">
-  <meta property="og:description" content="Natural AI voices, sentence highlighting, and voices that run entirely in your browser. Free and open source.">
+  <meta property="og:site_name" content="Tellry">
+  <meta property="og:title" content="Tellry reads web pages, PDFs and EPUBs aloud">
+  <meta property="og:description" content="A free extension for Chrome, with voices that work offline. Open the page and it reads itself to you.">
   <meta property="og:url" content="https://jayjay181818.github.io/Tellry/">
-  <meta property="og:image" content="https://raw.githubusercontent.com/jayjay181818/Tellry/master/docs/social-preview.png">
+  <meta property="og:image" content="https://jayjay181818.github.io/Tellry/social-preview.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta property="og:image:alt" content="Tellry: hear any page. Natural AI voices read web pages aloud, highlighting each sentence.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://raw.githubusercontent.com/jayjay181818/Tellry/master/docs/social-preview.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tellry","description":"A free text-to-speech extension for Chrome that reads web pages, PDFs and EPUBs aloud and highlights each sentence.","url":"https://jayjay181818.github.io/Tellry/","image":"https://jayjay181818.github.io/Tellry/icon-128.png","applicationCategory":"BrowserApplication","operatingSystem":"Chrome 147 or newer, on a computer","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"softwareHelp":"https://jayjay181818.github.io/Tellry/guide/","sameAs":["https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl","https://github.com/jayjay181818/Tellry"]}</script>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="windows.css">
+  <link rel="stylesheet" href="home/home.css">
+  <script src="light.js"></script>
+  <script type="module" src="home/home.js"></script>
+  <link rel="modulepreload" href="home/core.js">
+  <link rel="modulepreload" href="home/text.js">
+  <link rel="modulepreload" href="home/sound.js">
+  <link rel="modulepreload" href="home/reader.js">
+  <link rel="modulepreload" href="home/desk.js">
+  <link rel="modulepreload" href="home/cord.js">
+  <link rel="modulepreload" href="home/save.js">
+  <link rel="modulepreload" href="home/sections.js">
+  <link rel="modulepreload" href="home/windows.js">
+  <link rel="modulepreload" href="home/tasks.js">
+  <link rel="modulepreload" href="home/player.js">
+  <!-- Tellry's windows only work with scripts, so without them the page is the words alone. -->
+  <noscript><style>.side .ui, .side .cap, .cord, .from, .how .btn, .page-search, .times, .wave { display: none }</style></noscript>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+<!-- The words in each class="s" were recorded, in six voices. Changing one means recording it again:
+     see docs/website.md. test/website.test.js fails if the words and the recordings differ. -->
+<svg width="0" height="0" class="drawings" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#1a1917"/><rect x="21" y="14" width="58" height="72" rx="10" fill="var(--accent)"/><path fill="#1a1917" d="M30 27h5v13h-5zM38 22h5v23h-5zM46 28h5v11h-5zM55 31h15v5H55zM30 51h40v5H30zM30 61h40v5H30zM30 71h25v5H30z"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><path transform="translate(-1 0)" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.7c-.6.3-1.2.6-1.7 1l-2.5-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.7 1.7 1l.4 2.7h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="desk" aria-hidden="true"></canvas>
+<main id="main">
 
-  <header class="top">
-    <a class="brand" href="./" aria-label="Tellry home">
-      <img src="tellry.svg" width="28" height="28" alt="">
-      <span>Tellry</span>
-    </a>
-    <nav aria-label="Page sections">
-      <a class="keep" href="guide/">Guide</a>
-      <a href="#voices">Voices</a>
-      <a href="#features">Features</a>
-      <a href="#kindle">Kindle</a>
-      <a href="privacy.html">Privacy</a>
-      <!-- GitHub's Star button with the live count, from buttons.github.io (github-buttons). -->
-      <span class="gh">
-        <a class="github-button" href="https://github.com/jayjay181818/Tellry" data-icon="octicon-mark-github" data-show-count="true" data-size="large"
-           data-color-scheme="no-preference: light; light: light; dark: dark;" aria-label="Star jayjay181818/Tellry on GitHub">Star</a>
-      </span>
-    </nav>
-  </header>
-
-  <main id="main">
-    <section class="hero">
-      <div class="hero-copy">
-        <h1>Hear any page, read&nbsp;aloud.</h1>
-        <p class="lede">Tellry is a Chrome extension that reads the page you're on in a natural AI voice, highlighting each sentence as it goes. Use a cloud voice with your own key or a local model that runs entirely in your browser — on articles, Google Docs, EPUB/DOCX/PDFs, scanned pages, and Kindle Reader.</p>
-        <div class="actions">
-          <a class="button primary" href="https://chromewebstore.google.com/detail/oldghehkhfmajhkcldgidjecopckgjdl"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7 1.49 0 2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg>Add to Chrome</a>
-          <a class="button" href="guide/">Read the guide</a>
-        </div>
-        <p class="fine">Free and open source (<a href="https://github.com/jayjay181818/Tellry">see it on GitHub</a>) · Tellry's own code is under the MIT licence; the libraries and data it includes keep their own, some under the GPL (<a href="https://github.com/jayjay181818/Tellry/blob/master/THIRD_PARTY_NOTICES.md">third-party notices</a>) · Based on <a href="https://github.com/swrdfish/Narro">Narro by swrdfish</a></p>
+<section class="row first" id="top">
+  <div class="sheet">
+    <header class="head">
+      <a class="brand" href="#top" data-to="top"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>Tellry</a>
+      <nav aria-label="Site"><a href="#features" data-to="features">What it can do</a><a href="guide/">Guide</a></nav>
+    </header>
+    <h1 data-p><span class="s first-look" data-id="h1a">Tellry reads web pages aloud.</span> <span class="s" data-id="h1b">Here, let it read you this one.</span></h1>
+    <p class="lede" data-p><span class="s" data-id="p0a">It’s a free extension for Chrome.</span> <span class="s" data-id="p0b">Each sentence lights up as it’s spoken, so you can listen, follow along, or do both.</span></p>
+    <p class="cta"><a class="add" href="https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=website&amp;utm_medium=referral&amp;utm_campaign=tellry_install">Add to Chrome</a><span class="fine">Needs Chrome 147 or newer, on a computer.</span></p>
+    <div class="cord" id="light"><svg width="1" height="1" aria-hidden="true"><path/></svg><button type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Pull for light or dark"><svg class="i f moon"><use href="#moon"/></svg><svg class="i sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg></button></div>
+  </div>
+  <aside class="side top-side" aria-label="Tellry’s popup">
+    <div class="ui popup" id="popup">
+      <div class="popup-top"><span class="wordmark"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>Tellry</span>
+        <span><button type="button" class="icon-btn" data-how="panel" aria-label="Open side panel" title="Open side panel"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M14.5 5v14"/></svg></button><button type="button" class="icon-btn" data-to="look" aria-label="All settings" title="All settings"><svg class="i f"><use href="#gear"/></svg></button></span></div>
+      <div class="read-actions">
+        <button type="button" class="btn primary big" id="read"><svg class="i f"><use href="#play"/></svg>Read this page</button>
+        <button type="button" class="btn" data-do="pick">Start from…</button>
       </div>
-
-      <figure class="demo">
-        <video controls preload="metadata" playsinline width="1920" height="1080" poster="demo-poster.jpg"
-               aria-label="Demo video, without sound: Tellry reads an article aloud, highlighting each sentence, then shows its voices, speed control and Start from…">
-          <source src="demo.mp4" type="video/mp4">
-          <a href="demo.mp4">Download the demo video</a>
-        </video>
-      </figure>
-    </section>
-
-    <section id="voices" class="section">
-      <h2>Pick a voice you'll enjoy listening to</h2>
-      <p class="section-lede">Tellry works with the voices you already pay for, and with voices that need no account at all.</p>
-      <div class="voices">
-        <div class="voice-group">
-          <h3>In your browser</h3>
-          <p class="voice-note">No account needed. Speech runs on your computer and works offline once the model is cached. From version 3.2.0 you can save voices in advance and turn on On-device only in Settings.</p>
-          <ul>
-            <li><strong>Kokoro</strong><span>The default · ~90 MB</span></li>
-            <li><strong>Phonon 31M</strong><span>42 English voices, from 4.10.0 · ~65 MB</span></li>
-            <li><strong>Supertonic 2</strong><span>5 languages, 10 voices · ~260 MB</span></li>
-            <li><strong>Piper</strong><span>Many languages · ~60 MB per voice</span></li>
-            <li><strong>Kitten TTS 2 Mini</strong><span>16 languages, Japanese too · ~50–90 MB a language</span></li>
-            <li><strong>Kitten TTS 2 Nano</strong><span>8 languages · ~10–26 MB a language</span></li>
-            <li><strong>Kitten TTS Nano 0.8</strong><span>8 US English voices · 28 MB</span></li>
-          </ul>
-        </div>
-        <div class="voice-group">
-          <h3>Cloud</h3>
-          <p class="voice-note">Your chosen provider receives the text to speak and may charge your account.</p>
-          <ul>
-            <li><strong>OpenAI</strong><span>With style instructions</span></li>
-            <li><strong>ElevenLabs</strong><span>Your own voice library</span></li>
-            <li><strong>Google Cloud TTS</strong><span>English voices with your Cloud key. Choose another language in Settings.</span></li>
-            <li><strong>Google Gemini</strong><span>30 voices, plus Google's extended voice library</span></li>
-            <li><strong>OpenRouter</strong><span>One key, many providers</span></li>
-          </ul>
-        </div>
-        <div class="voice-group">
-          <h3>Other</h3>
-          <p class="voice-note">Bring your own setup.</p>
-          <ul>
-            <li><strong>Custom server</strong><span>OpenAI-compatible speech over HTTPS, with HTTP allowed on localhost or loopback</span></li>
-            <li><strong>System voices</strong><span>Local and online voices available in Chrome</span></li>
-          </ul>
-        </div>
+      <div class="now" hidden>
+        <div class="now-top"><span class="now-text"><span class="now-status"></span><b>Tellry</b></span>
+          <button type="button" class="round play now-toggle" aria-label="Pause"></button><button type="button" class="round now-stop" aria-label="Stop reading" title="Stop reading"><svg class="i f"><use href="#stop"/></svg></button></div>
+        <div class="now-bar"><span class="pbar" role="group" aria-label="Jump to the start of a paragraph"></span><span class="now-para"></span></div>
       </div>
-      <p class="fine voices-credits">Tellry downloads in-browser models from Hugging Face and caches them when possible. Model credits include Kokoro by hexgrad, Phonon by Gradium (Apache-2.0), Supertonic 2 by Supertone, Piper voices by Rhasspy, and Kitten TTS by KittenML (Apache-2.0). Kitten TTS 2 downloads only the model, language and weights (4-bit or 8-bit) you choose, at pinned versions. Each of its voices reads one language. Japanese is Kitten TTS 2 Mini's alone, and reads with a dictionary (UniDic) that comes with Tellry, so nothing more downloads. Each model has its own licence: see the <a href="https://github.com/jayjay181818/Tellry/blob/master/THIRD_PARTY_NOTICES.md">third-party notices</a>.</p>
-    </section>
-
-    <section id="features" class="section features-section">
-      <div class="features-copy">
-        <h2>Made for actually reading</h2>
-        <ul class="features">
-          <li><strong>Follow along.</strong> Each sentence is highlighted as it's spoken, and the page scrolls with you.</li>
-          <li><strong>Natural rhythm.</strong> Sentences are voiced together, so the voice doesn't reset at every full stop.</li>
-          <li><strong>Start anywhere.</strong> Pick a sentence with <em>Start from…</em>, or select text and right-click.</li>
-          <li><strong>Pick up where you left off.</strong> Resume from a saved reading position.</li>
-          <li><strong>Control it from any tab.</strong> Pause or stop from the toolbar; a red ▶︎ shows while it plays.</li>
-          <li><strong>Hear a voice first.</strong> Free previews can play automatically, even online. Paid and unknown-cost previews wait for a click unless you enable automatic previews for them.</li>
-            <li><strong>Side panel.</strong> Follow the transcript, jump between chapters and bookmark passages. Organise saved reads into collections, search your notes and choose which imported documents to keep offline.</li>
-          <li><strong>Google Docs in place.</strong> Press Read on an open Google Doc to hear it without downloading a file, with on-canvas sentence highlighting.</li>
-          <li><strong>Reader view for every document.</strong> Open web pages, text or scanned PDFs, local EPUB, DOCX, Markdown, HTML, and plain or pasted text in a clean layout.</li>
-          <li><strong>Offline OCR anywhere.</strong> Recognise text locally on Kindle Cloud Reader, scanned PDFs, right-clicked images, or any drag-selected screen region.</li>
-          <li><strong>Listening controls.</strong> Add pronunciation and skip rules, set a sleep timer with gentle fade-out, and save per-site speed or voice overrides.</li>
-          <li><strong>Backup voices.</strong> Choose up to three alternatives if a voice fails. By default Tellry asks before using a paid or unknown-cost backup.</li>
-          <li><strong>Chat reading in 3.3.0.</strong> Hear the latest reply, read from Discord&rsquo;s New divider or opt into on-device reading of new AI replies. Choose which parts of a conversation to skip.</li>
-          <li><strong>Books too.</strong> Reads <a href="#kindle">Kindle Cloud Reader</a> pages with on-device text recognition and turns the pages for you.</li>
-        </ul>
+      <div class="page-tools">
+        <button type="button" class="btn small" data-to="pdf"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5h7a2 2 0 0 1 2 2V19a1.5 1.5 0 0 0-1.5-1.5H4zM20 5.5h-5a2 2 0 0 0-2 2V19a1.5 1.5 0 0 1 1.5-1.5H20z"/></svg>Open in reader view</button>
+        <button type="button" class="btn small" data-to="pdf"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/></svg>Open a PDF…</button>
+        <button type="button" class="btn small" data-to="pdf"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5V6a2 2 0 0 1 2-2h5l2 2h5a2 2 0 0 1 2 2v11.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5z"/></svg>Open file or text…</button>
+        <button type="button" class="btn small" data-to="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>Save as audio…</button>
+        <button type="button" class="btn small" data-to="photo"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v2M16 20h2a2 2 0 0 0 2-2v-2M9 12h6M12 9v6"/></svg>Read screen region (OCR)</button>
       </div>
-      <figure class="popup-shot">
-        <img src="popup.png" width="360" height="581" alt="Tellry's popup, showing the page being read with pause and stop buttons, and the voice engine, voice and speed settings">
-      </figure>
-    </section>
-
-    <section class="section" id="preview">
-      <h2>New in recent versions</h2>
-      <p class="section-lede">Tellry 4.10.1 explains <a href="guide/problems.html#gemini-asks-tellry-to-slow-down">Gemini limits</a> and warns you if <a href="guide/keys-and-costs.html#openai-voices-on-6-january-2027">your OpenAI voice will cost more</a>. The Chrome Web Store may have an earlier version while Google reviews the update.</p>
-      <div class="preview-pair">
-        <div>
-          <h3>Make an audiobook</h3>
-          <p>Find and replace text across chapters, undo a batch of changes or save an encrypted draft on this device. Review the new estimate before making numbered MP3s or one M4B with chapter markers. Recovery clips take less space if you need to finish later.</p>
-          <img src="audiobook.png" alt="Chapter export with a book title, author, folder and cost estimate" loading="lazy">
-        </div>
-        <div>
-          <h3>Choose how to listen</h3>
-          <p>Compare local voices on one passage. Save the voice, speed, pronunciation and appearance you like for a book, or switch between 16 languages locally by sentence. Listen to pronunciation changes before saving them.</p>
-          <img src="compare-voices.png" alt="Voice comparison with separate play buttons for Heart and Bella" loading="lazy">
-          <h3>Find your place</h3>
-          <p>See how much audio is ready and choose how far downloaded voices read ahead, from one to fifteen minutes. Adjust pauses between sentences, paragraphs and table rows. Return to a sentence after a pause or check your Library progress.</p>
-        </div>
+      <div class="queue">
+        <button type="button" class="btn small" id="queue-add"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7M17 14v6M14 17h6"/></svg>Add to queue</button>
+        <span class="queue-count" role="status">The queue is empty</span>
+        <button type="button" class="icon-btn" id="queue-play" aria-label="Play the queue" title="Play the queue" disabled><svg class="i f"><use href="#play"/></svg></button>
       </div>
-    </section>
+      <div class="setting"><span class="label">Voice</span>
+        <button type="button" class="voice-button" data-to="voices"><span class="avatar"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 7V4m4 3V4m-4 16v-3m4 3v-3M7 10H4m3 4H4m16-4h-3m3 4h-3"/></svg></span><span class="vb"><b class="voice-name">Reuben</b><span class="voice-detail">Phonon · UK English · male</span></span><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>
+      <div class="setting speed"><span class="label">Speed</span><div class="slide"><button type="button" class="icon-btn" data-by="-1" aria-label="Slower">−</button><input type="range" min="0.5" max="3" step="0.1" value="1" aria-label="Speed"><button type="button" class="icon-btn" data-by="1" aria-label="Faster">+</button></div>
+          <div class="chips"><button type="button" class="chip" data-rate="1" aria-pressed="true">1×</button><button type="button" class="chip" data-rate="1.2">1.2×</button><button type="button" class="chip" data-rate="1.5">1.5×</button><button type="button" class="chip" data-rate="2">2×</button><output class="rate-out">1.0×</output></div></div>
+      <div class="strip site-bar"><span class="site-label">This site: tellry</span><button type="button" class="link" id="site-save">Save for this site</button></div>
+      <div class="strip sleep-bar"><span class="sleep-head"><svg class="i f"><use href="#moon"/></svg><span class="sleep-status">Sleep timer</span></span>
+        <span class="chips sleep-off"><button type="button" class="chip" data-sleep="15">15m</button><button type="button" class="chip" data-sleep="30">30m</button><button type="button" class="chip" data-sleep="paragraph" aria-label="End of paragraph" title="Pause at end of paragraph">¶</button><button type="button" class="chip" data-sleep="chapter" aria-label="End of chapter" title="Pause at end of chapter">Chapter</button><button type="button" class="chip" data-sleep="page" aria-label="End of page" title="Stop at end of page">Page</button></span>
+        <span class="chips sleep-on" hidden><button type="button" class="chip" data-sleep="more">+5m</button><button type="button" class="chip" data-sleep="off">Cancel</button></span></div>
+      <div class="popup-foot"><span>Alt + click a sentence to jump</span><button type="button" class="link" data-to="look">All settings</button></div>
+    </div>
+    <p class="cap">This opens when you click Tellry in your toolbar. Here, each button works or takes you to the part that explains it.</p>
+  </aside>
+</section>
 
-    <section id="kindle" class="section kindle">
-      <h2>Listen to your Kindle books</h2>
-      <p class="section-lede">Kindle Cloud Reader shows book pages as pictures, not text, so most read-aloud tools can't read them. Tellry recognises the words on the page you can see, on your own computer, and reads them with your chosen voice.</p>
-      <ol class="kindle-steps">
-        <li><strong>Recognises the page</strong><span>Text recognition (Tesseract) runs in your browser. The page image never leaves your computer.</span></li>
-        <li><strong>Reads it aloud</strong><span>With the same highlighting and voices as any other page.</span></li>
-        <li><strong>Turns the page</strong><span>Tellry presses Kindle's Next page button and carries on, chapter after chapter.</span></li>
-      </ol>
-      <ul class="kindle-details">
-        <li>No gap at the page turn: the next page is recognised while the last sentence is still playing.</li>
-        <li>A sentence split across two pages or columns is spoken once, in full.</li>
-        <li>Turn the page yourself and Tellry reads the new one.</li>
-        <li>Keeps reading when the Kindle tab is behind another window.</li>
-        <li>Reads Kindle Cloud Reader pages using offline text recognition. Choose from eight offline recognition languages in Reading settings.</li>
-      </ul>
-      <p class="kindle-note">Tellry is an independent project, not affiliated with or endorsed by Amazon. Kindle is a trademark of Amazon.com, Inc. Tellry only reads pages you have open yourself, but automated use of Kindle Cloud Reader may be restricted by Amazon's terms, so check that your use complies with them.</p>
-    </section>
+<section class="row" id="clutter">
+  <div class="sheet">
+    <h2 data-p><span class="s" data-id="c0">It reads the article, not the clutter</span></h2>
+    <p data-p><span class="s" data-id="c1">Tellry finds the part you came to read.</span> <span class="s" data-id="c2">It leaves out the menus, the buttons and the comments.</span></p>
+    <div class="sample">
+      <div class="paper-top"><b>Kettleby Courier</b><span class="out topnav" aria-hidden="true">News&ensp; Sport&ensp; Weather&ensp; Puzzles</span></div>
+      <h3 data-p><span class="s" data-id="c3">Town clock found</span></h3>
+      <p data-p><span class="s" data-id="c4">The clock that went missing in March has turned up behind the library.</span> <span class="s" data-id="c5">It is forty minutes slow.</span></p>
+      <p class="note" data-p>1. <span class="s" data-id="c6">It was found by a dog called Keith.</span></p>
+      <p class="out buttons" aria-hidden="true"><span>Share</span><span>Print</span><span>Subscribe</span></p>
+      <div class="out comments" data-p><b>1 comment</b><br><span class="comment">Brenda: <span class="s" data-id="c7">My watch has been right all along.</span></span></div>
+    </div>
+  </div>
+  <aside class="side"><div class="stick">
+    <p class="cap">Choose what gets left out in Settings, under <b>Reading</b>.</p>
+    <div class="ui panel"><h3>Article content</h3>
+      <label class="switch-row"><span>Skip comments</span><input type="checkbox" role="switch" id="skip-comments" checked></label>
+      <label class="switch-row"><span>Skip footnotes and references</span><input type="checkbox" role="switch" id="skip-notes"></label>
+      <p class="sub">There are more here for code, maths, table headings and repeated headings.</p></div>
+    <div class="links"><button type="button" class="from" data-from="c0"><i><svg class="i f"><use href="#play"/></svg></i>Read aloud from here</button><a href="guide/reading.html#what-tellry-leaves-out">What Tellry leaves out</a></div>
+  </div></aside>
+</section>
 
-    <section id="privacy" class="section privacy">
-      <h2>Where your text goes</h2>
-      <ul>
-        <li>The default voice runs in your browser. Text recognition also runs locally. Screenshots stay on your computer.</li>
-        <li>Cloud voices, online system voices and custom servers receive the text they read, including recognised text, chats and emails. OpenRouter also passes text to the model provider. Check your backup and site-specific voices before reading sensitive text.</li>
-        <li>Voice previews use a sample phrase or recording. Even a free preview can contact a provider. Tellry uses each API key only with its provider or configured server.</li>
-        <li>Chrome sync is off by default. You can sync preferences and optionally include saved servers or usage counts. Syncing API keys requires a separate, passphrase-encrypted upload. Tellry excludes documents, transcripts, the queue and reading positions from sync.</li>
-        <li>Tellry has no analytics, accounts or speech servers of its own. It does not sell data or use it for advertising.</li>
-      </ul>
-      <p><a href="privacy.html">Read the full privacy policy</a>.</p>
-    </section>
+<section class="row" id="start">
+  <div class="sheet">
+    <h2 data-p><span class="s" data-id="s0">Start wherever you like</span></h2>
+    <p data-p><span class="s" data-id="s1">Press <b>Start from…</b> and click any sentence on this page.</span> <span class="s" data-id="s2">Or select a few words, and hear only those.</span></p>
+  </div>
+  <aside class="side"><div class="stick">
+    <p class="cap">This is in the popup, and it’s the target on the player.</p>
+    <div class="ui panel tight"><button type="button" class="btn wide" data-do="pick" id="pick">Start from…</button></div>
+    <p class="cap">For a few words, select them, right-click and choose one of these.</p>
+    <div class="ui ctx" role="group" aria-label="Right-click menu"><button type="button" id="ctx-sel"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>Read selection aloud</button><button type="button" id="ctx-here"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>Read aloud from here</button></div>
+    <p class="say" id="sel-say" role="status"></p>
+    <div class="links"><button type="button" class="from" data-from="s0"><i><svg class="i f"><use href="#play"/></svg></i>Read aloud from here</button><a href="guide/reading.html#start-somewhere-else">Ways to start reading</a></div>
+  </div></aside>
+</section>
 
-    <section id="install" class="section install">
-      <h2>Install Tellry</h2>
-      <p class="section-lede">New to Tellry? The <a href="guide/">guide</a> has pictures of each step, from <a href="guide/install.html">installing it</a> to making an audiobook.</p>
-      <p class="section-lede">Add Tellry from the Chrome Web Store and Chrome keeps it up to date. It needs Chrome 147 or later.</p>
-      <div class="actions"><a class="button primary" href="https://chromewebstore.google.com/detail/oldghehkhfmajhkcldgidjecopckgjdl"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7 1.49 0 2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg>Add to Chrome</a></div>
-      <h3>Or load a download yourself</h3>
-      <p>New releases reach GitHub first, because the store reviews each one before it goes out.</p>
-      <ol class="steps">
-        <li><p>Download <code>tellry-&lt;version&gt;.zip</code> from the <a href="https://github.com/jayjay181818/Tellry/releases/latest">latest release</a>.</p></li>
-        <li><p>Unzip it into a folder you'll keep, such as <code>Documents/Tellry</code>: the folder with <code>manifest.json</code> in it. Chrome reads Tellry from that folder, so don't move or delete it.</p></li>
-        <li><p>Open <code>chrome://extensions</code> and turn on <strong>Developer mode</strong>.</p></li>
-        <li><p>Click <strong>Load unpacked</strong> and choose that folder.</p></li>
-        <li><p>Click the Tellry icon on any page and press <strong>Read this page</strong>.</p></li>
-      </ol>
-      <p class="fine">To update, unzip the new release over the same folder, then click the reload icon on Tellry's card in <code>chrome://extensions</code>. Your settings, and keys you remember or lock with a passphrase, stay in your Chrome profile. Reloading clears keys kept for the session only, and locks passphrase-protected keys until you enter the passphrase again. If Chrome asks to turn off developer-mode extensions when it starts, choose <strong>Cancel</strong> to keep Tellry.</p>
-      <h3>Or build it from source</h3>
-      <p>To try the latest changes before they're released. Building takes about a minute.</p>
-      <ol class="steps">
-        <li>
-          <p>Get the code and build it (needs <a href="https://nodejs.org">Node.js</a> 24 or later):</p>
-          <pre><code>git clone https://github.com/jayjay181818/Tellry.git
-cd Tellry
-npm ci
-npm run build</code></pre>
-        </li>
-        <li><p>Open <code>chrome://extensions</code> and turn on <strong>Developer mode</strong>.</p></li>
-        <li><p>Click <strong>Load unpacked</strong> and choose the <code>dist</code> folder.</p></li>
-        <li><p>Click the Tellry icon on any page and press <strong>Read this page</strong>.</p></li>
-      </ol>
-      <p class="fine">Tellry is a fork of <a href="https://github.com/swrdfish/Narro">Narro by swrdfish</a>, with its own name and releases. The original's Chrome Web Store listing installs Narro itself, without Tellry's changes.</p>
-    </section>
-  </main>
+<section class="row" id="voices">
+  <div class="sheet">
+    <h2 data-p><span class="s" data-id="v0">Choose who reads to you</span></h2>
+    <p data-p><span class="s" data-id="v1">Tellry has free voices that run on your own computer.</span></p>
+    <p data-p><span class="s" data-id="v2" data-by="harper">I’m Harper, one of 42 English voices in this set.</span></p>
+    <div class="thing"><p data-p><span class="s" data-id="v3" data-by="thing">I’m the Thing Under the Stairs. Twelve of us come from storybooks.</span></p><button type="button" class="door" aria-label="Hear the Thing Under the Stairs"><i></i><i></i></button></div>
+    <p data-p><span class="s" data-id="v4">Pick another voice, and it carries on from where this one stopped.</span></p>
+  </div>
+  <aside class="side"><div class="stick">
+    <p class="cap">Click the voice in the popup or on the player.</p>
+    <div class="ui panel chooser"><h3>Choose a voice</h3>
+      <label class="sr" for="voice-search">Search voices</label><input type="search" id="voice-search" placeholder="Search by name or accent" autocomplete="off">
+      <div class="voice-list" role="radiogroup" aria-label="Voices">
+        <label class="voice" data-voice="reuben" data-words="british" data-tellry="Reuben (UK M)"><input type="radio" name="voice" value="reuben" checked><span><b>Reuben</b><small>UK English · male</small></span><button type="button" class="btn" data-hear="reuben" aria-label="Preview Reuben">Preview</button></label>
+        <label class="voice" data-voice="imogen" data-words="british" data-tellry="Imogen (UK F)"><input type="radio" name="voice" value="imogen"><span><b>Imogen</b><small>UK English · female</small></span><button type="button" class="btn" data-hear="imogen" aria-label="Preview Imogen">Preview</button></label>
+        <label class="voice" data-voice="harper" data-words="american" data-tellry="Harper (US F)"><input type="radio" name="voice" value="harper"><span><b>Harper</b><small>US English · female</small></span><button type="button" class="btn" data-hear="harper" aria-label="Preview Harper">Preview</button></label>
+        <label class="voice" data-voice="russell" data-words="american" data-tellry="Russell (US M)"><input type="radio" name="voice" value="russell"><span><b>Russell</b><small>US English · male</small></span><button type="button" class="btn" data-hear="russell" aria-label="Preview Russell">Preview</button></label>
+        <label class="voice" data-voice="queen" data-words="storybook" data-tellry="The Snow Queen (character)"><input type="radio" name="voice" value="queen"><span><b>The Snow Queen</b><small>English · character</small></span><button type="button" class="btn" data-hear="queen" aria-label="Preview The Snow Queen">Preview</button></label>
+        <label class="voice" data-voice="thing" data-words="storybook" data-tellry="The Thing Under the Stairs (character)"><input type="radio" name="voice" value="thing"><span><b>The Thing Under the Stairs</b><small>English · character</small></span><button type="button" class="btn" data-hear="thing" aria-label="Preview The Thing Under the Stairs">Preview</button></label>
+        <p hidden>No voices match. Try another word.</p></div>
+      <p class="say" id="voice-say" role="status"></p>
+      <p class="sub">These six can read this page. Phonon has 42, and Tellry has ten more engines to choose from.</p></div>
+    <details class="use-voice"><summary>Use <span class="voice-short">Reuben</span> in Tellry</summary>
+      <ol><li>In Tellry, open <b>Settings</b>, then <b>Voices</b>, and choose <b>Phonon</b>. It’s free, and it runs on your computer.</li><li>Under <b>Voice</b>, pick <b class="voice-full">Reuben (UK M)</b>.</li></ol>
+      <p><a href="guide/voices.html#use-a-voice-you-heard-on-our-website">More about using these voices</a></p></details>
+    <div class="links"><button type="button" class="from" data-from="v0"><i><svg class="i f"><use href="#play"/></svg></i>Read aloud from here</button><a href="guide/voices.html">Every engine compared</a></div>
+  </div></aside>
+</section>
 
-  <footer class="bottom">
-    <a class="brand small" href="./"><img src="tellry.svg" width="20" height="20" alt=""><span>Tellry</span></a>
-    <nav aria-label="Project links">
-      <a href="guide/">Guide</a>
-      <a href="https://github.com/jayjay181818/Tellry/releases">Releases</a>
-      <a href="https://github.com/jayjay181818/Tellry">Source code</a>
-      <a href="https://github.com/jayjay181818/Tellry/issues">Report an issue</a>
-      <a href="privacy.html">Privacy policy</a>
-      <a href="https://github.com/jayjay181818/Tellry/blob/master/LICENSE">MIT licence</a>
-      <a href="https://github.com/jayjay181818/Tellry/blob/master/THIRD_PARTY_NOTICES.md">Third-party notices</a>
-      <a href="https://github.com/swrdfish/Narro">Original Narro by swrdfish</a>
-    </nav>
-  </footer>
+<section class="row" id="speed">
+  <div class="sheet">
+    <h2 data-p><span class="s" data-id="r0">Go as fast as you like</span></h2>
+    <p data-p><span class="s" data-id="r1">This is the normal speed.</span></p><p data-p><span class="s" data-id="r2">This is one and a half times as fast.</span></p><p data-p><span class="s" data-id="r3">And this is double, without turning anyone into a chipmunk.</span></p>
+    <figure class="times"><figcaption>How long a 10-minute article takes</figcaption><div class="bars"></div></figure>
+  </div>
+  <aside class="side"><div class="stick">
+    <p class="cap">Use the popup, or <b>−</b> and <b>+</b> on the player. It goes from 0.5× to 3×.</p>
+    <div class="ui panel"><div class="setting speed"><span class="label">Speed</span><div class="slide"><button type="button" class="icon-btn" data-by="-1" aria-label="Slower">−</button><input type="range" min="0.5" max="3" step="0.1" value="1" aria-label="Speed"><button type="button" class="icon-btn" data-by="1" aria-label="Faster">+</button></div>
+          <div class="chips"><button type="button" class="chip" data-rate="1" aria-pressed="true">1×</button><button type="button" class="chip" data-rate="1.2">1.2×</button><button type="button" class="chip" data-rate="1.5">1.5×</button><button type="button" class="chip" data-rate="2">2×</button><output class="rate-out">1.0×</output></div></div><p class="sub takes"></p></div>
+    <div class="links"><button type="button" class="from" data-from="r0"><i><svg class="i f"><use href="#play"/></svg></i>Read aloud from here</button><a href="guide/sound.html#set-the-pace">Set the pace and the pauses</a></div>
+  </div></aside>
+</section>
 
-  <script src="https://cdn.jsdelivr.net/npm/github-buttons@2.33.1/dist/buttons.min.js" async defer></script>
+<section class="row" id="look">
+  <div class="sheet">
+    <h2 data-p><span class="s" data-id="d0">Follow along your way</span></h2>
+    <p data-p><span class="s" data-id="d1">Choose a colour for the highlight, or a simple underline.</span> <span class="s" data-id="d2">Mark each word as it’s spoken.</span> <span class="s" data-id="d3">Fade the rest of the page.</span> <span class="s" data-id="d4">Or lay a ruler across the line being read.</span></p>
+  </div>
+  <aside class="side"><div class="stick">
+    <p class="cap">These are in Settings, under <b>Display</b>.</p>
+    <div class="ui panel"><h3>Highlight colours</h3>
+      <fieldset class="swatches" id="sentence-colours"><legend>The sentence being read</legend>
+        <label title="Yellow"><input type="radio" name="sentence" value="yellow" aria-label="Yellow" checked><i style="--c:#ffe066">Aa</i></label>
+        <label title="Green"><input type="radio" name="sentence" value="green" aria-label="Green"><i style="--c:#b9f0c9">Aa</i></label>
+        <label title="Blue"><input type="radio" name="sentence" value="blue" aria-label="Blue"><i style="--c:#c9e2ff">Aa</i></label>
+        <label title="Pink"><input type="radio" name="sentence" value="pink" aria-label="Pink"><i style="--c:#ffd1e3">Aa</i></label>
+        <label title="Underline only"><input type="radio" name="sentence" value="underline" aria-label="Underline only"><i class="underline">Aa</i></label></fieldset>
+      <label class="switch-row"><span>Highlight each word as it’s spoken</span><input type="checkbox" role="switch" data-set="words"></label>
+      <label class="switch-row"><span>Fade the rest of the page</span><input type="checkbox" role="switch" data-set="dim"></label>
+      <label class="switch-row"><span>Show a reading ruler</span><input type="checkbox" role="switch" data-set="ruler"></label>
+      <fieldset class="swatches round-ones" id="theme-colours"><legend>Theme colour</legend>
+        <label title="Green"><input type="radio" name="theme" value="green" aria-label="Green" checked><i style="--c:#4fb56e"></i></label>
+        <label title="Teal"><input type="radio" name="theme" value="teal" aria-label="Teal"><i style="--c:#2fb8ac"></i></label>
+        <label title="Blue"><input type="radio" name="theme" value="blue" aria-label="Blue"><i style="--c:#5b9ff0"></i></label>
+        <label title="Purple"><input type="radio" name="theme" value="purple" aria-label="Purple"><i style="--c:#a18bf5"></i></label>
+        <label title="Pink"><input type="radio" name="theme" value="pink" aria-label="Pink"><i style="--c:#f07ab0"></i></label>
+        <label title="Graphite"><input type="radio" name="theme" value="graphite" aria-label="Graphite"><i style="--c:#9aa3ad"></i></label></fieldset></div>
+    <div class="links"><button type="button" class="from" data-from="d0"><i><svg class="i f"><use href="#play"/></svg></i>Read aloud from here</button><a href="guide/display.html">Change how it looks</a></div>
+  </div></aside>
+</section>
+
+<section class="row" id="names">
+  <div class="sheet">
+    <h2 data-p><span class="s" data-id="n0">Teach it a name</span></h2>
+    <p data-p><span class="s" data-id="n1">Computers often get Niamh wrong.</span> <span class="s" data-id="n2">Write it the way it sounds, and Tellry says Niamh properly from then on.</span></p>
+    <p class="niamh" aria-hidden="true"><b>Niamh</b><span class="was">“Neem”</span><span class="is"><span style="--n:0">“N</span><span style="--n:1">e</span><span style="--n:2">e</span><span style="--n:3">v</span><span style="--n:4">e”</span></span></p>
+  </div>
+  <aside class="side"><div class="stick">
+    <p class="cap">Add your own in Settings, under <b>Listening</b>.</p>
+    <div class="ui panel"><h3>Pronunciations</h3>
+      <div class="two"><label class="field"><span>Find</span><input type="text" id="rule-find" value="Niamh" readonly></label><label class="field"><span>Speak as</span><input type="text" id="rule-say" value="Neeve" readonly></label></div>
+      <p class="rule" hidden><span><b>Niamh</b> is spoken as <b>Neeve</b></span></p>
+      <div class="two"><button type="button" class="btn primary" id="rule-add">Add rule</button><button type="button" class="btn" id="rule-try">Try it</button></div></div>
+    <div class="links"><button type="button" class="from" data-from="n0"><i><svg class="i f"><use href="#play"/></svg></i>Read aloud from here</button><a href="guide/sound.html#fix-a-pronunciation">Fix a pronunciation</a></div>
+  </div></aside>
+</section>
+
+<section class="deskwide" id="more">
+  <h2 data-p><span class="s" data-id="m0">It reads more than web pages</span></h2>
+  <div class="objects">
+    <div class="obj" id="doc"><div class="gdoc"><div class="gdoc-top"><i></i><span>Untitled document</span></div><div class="gdoc-bar"><i></i><i></i><i></i><i></i><i></i></div><p data-p><span class="s" data-id="m1">This is a Google Doc.</span> <span class="s" data-id="m2">Tellry reads it right where it is.</span></p></div>
+      <div class="how"><button type="button" class="btn" data-from="m1">Read this document</button><p>Open the document, then press this in the popup.</p></div></div>
+    <div class="obj" id="kindle"><div class="book"><div class="leaf one" data-p><span class="s" data-id="m3">This is a Kindle book, open in a browser.</span></div><div class="leaf two" data-p><span class="s" data-id="m4">Tellry turned the page by itself.</span></div><span class="book-foot">Page 1 of 2</span><button type="button" class="turn" aria-label="Turn the page"><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+      <div class="how"><button type="button" class="btn" data-from="m3">Read this page</button><p>For Kindle Cloud Reader. Tellry isn’t connected with Amazon.</p></div></div>
+    <div class="obj" id="pdf"><div class="reader"><div class="reader-top"><b>Text</b>
+        <span class="faces" role="group" aria-label="Typeface"><button type="button" class="chip" data-face="hyper" aria-pressed="true">Hyperlegible</button><button type="button" class="chip dys" data-face="dys" aria-pressed="false">OpenDyslexic</button><button type="button" class="chip ser" data-face="ser" aria-pressed="false">Serif</button></span>
+        <span class="sizes" role="group" aria-label="Size and spacing"><button type="button" class="chip" data-size="-1" aria-label="Smaller text">A−</button><button type="button" class="chip" data-size="1" aria-label="Larger text">A+</button><button type="button" class="chip" data-lead aria-pressed="false">Spacing</button></span></div><p data-p><span class="s" data-id="m5">This PDF is open in Tellry’s reader view.</span> <span class="s" data-id="m6">Set the type, the size and the spacing to suit your eyes.</span></p></div>
+      <div class="how"><button type="button" class="btn" data-from="m5">Open a PDF…</button><p>E-books, Word files and pasted text open with <b>Open file or text…</b></p></div></div>
+    <div class="obj" id="photo"><div class="snap"><p data-p><span class="s" data-id="m7">This is a photo of a page.</span> <span class="s" data-id="m8">Tellry works out the words on your computer, then reads them.</span></p><span class="beam"></span><span class="boxes"></span></div>
+      <div class="how"><button type="button" class="btn" data-from="m7">Read text in image</button><p>Right-click a picture to find this. Scanned PDFs work too.</p></div></div>
+    <div class="obj" id="chat"><div class="talk"><p class="me">Read me your answer?</p><p class="it" data-p><span class="s" data-id="m9">This is a reply from an AI chat.</span> <span class="s" data-id="m10">Tellry can read each new one as it arrives.</span></p></div>
+      <div class="how"><button type="button" class="btn" data-from="m9">Read latest reply</button><p>In ChatGPT, Claude and Gemini. Discord has <b>Read latest message</b>.</p></div></div>
+    <div class="obj also"><p><b>It reads these too</b></p><p>Emails in your browser, text you paste, Markdown files, and anything on screen you can draw a box around.</p>
+      <p><a href="guide/documents.html">Read documents</a><br><a href="guide/docs-and-kindle.html">Google Docs and Kindle</a><br><a href="guide/chats.html">Read chats</a></p></div>
+  </div>
+</section>
+
+<section class="row first" id="save">
+  <div class="sheet">
+    <h2 data-p><span class="s" data-id="a0">Save it for the journey</span></h2>
+    <p data-p><span class="s" data-id="a1">Turn an article into an MP3, or a whole book into an audiobook with chapters.</span> <span class="s" data-id="a2">You see the length and the cost before anything is made.</span></p>
+    <figure class="wave"><canvas aria-hidden="true"></canvas><figcaption></figcaption></figure>
+  </div>
+  <aside class="side"><div class="stick">
+    <p class="cap">Choose <b>Save as audio…</b> in the popup.</p>
+    <div class="ui panel save-panel"><h3>Save as audio</h3>
+      <div class="formats" role="radiogroup" aria-label="Format"><label><input type="radio" name="format" value="mp3" checked>One MP3</label><label><input type="radio" name="format" value="mp3s">Numbered MP3s, one per chapter</label><label><input type="radio" name="format" value="m4b">One M4B audiobook with chapter markers</label></div>
+      <dl><div><dt>Voice</dt><dd class="save-voice"></dd></div><div class="row-length"><dt>Length</dt><dd class="save-length"></dd></div><div class="row-cost"><dt>Cost</dt><dd><b>Free</b></dd></div></dl>
+      <button type="button" class="btn primary wide" id="make">Make the MP3</button>
+      <div class="made" hidden><span class="made-bar"><i></i></span><p class="sub" role="status"></p></div></div>
+    <div class="links"><button type="button" class="from" data-from="a0"><i><svg class="i f"><use href="#play"/></svg></i>Read aloud from here</button><a href="guide/save-audio.html">Save as audio</a></div>
+    <p class="link-line"><a href="guide/audiobooks.html">Make an audiobook</a></p>
+  </div></aside>
+</section>
+
+<section class="row" id="privacy">
+  <div class="sheet">
+    <h2 data-p><span class="s" data-id="w0">You decide where the words go</span></h2>
+    <p data-p><span class="s" data-id="w1">With a voice that runs on your computer, what you read stays there.</span> <span class="s" data-id="w2">Online voices, such as OpenAI’s, are sent the text they read.</span> <span class="s" data-id="w3">There’s no account to make, and nothing in Tellry tracks you.</span></p>
+    <table class="where"><thead><tr><th scope="col">Voices</th><th scope="col">Your text</th><th scope="col">Cost</th></tr></thead><tbody>
+      <tr class="here"><td><b>On your computer</b>Kokoro, Phonon, Supertonic, Piper, Kitten TTS</td><td>stays here</td><td>Free</td></tr>
+      <tr class="away"><td><b>Online</b>OpenAI, ElevenLabs, Google Gemini, Google Cloud TTS, OpenRouter</td><td><span>is sent to them</span></td><td>Theirs, with your own key</td></tr>
+      <tr class="away"><td><b>Your own server</b>Any that speaks OpenAI’s format</td><td><span>is sent to it</span></td><td>Up to you</td></tr></tbody></table>
+  </div>
+  <aside class="side"><div class="stick">
+    <p class="cap">Both switches are in Settings, at the top of <b>Voices</b>.</p>
+    <div class="ui panel"><label class="switch-row"><span>On-device only<span class="sub">Keep speech in this browser. Blocks online, server and system voices.</span></span><input type="checkbox" role="switch" id="device-only"></label>
+      <label class="switch-row"><span>Strict offline<span class="sub">Stops Tellry downloading voice files by itself.</span></span><input type="checkbox" role="switch" id="strict"></label></div>
+    <div class="links"><button type="button" class="from" data-from="w0"><i><svg class="i f"><use href="#play"/></svg></i>Read aloud from here</button><a href="guide/offline.html#keep-everything-on-your-computer">Keep everything on your computer</a></div>
+    <p class="link-line"><a href="guide/keys-and-costs.html">What paid voices cost</a></p>
+  </div></aside>
+</section>
+
+<section class="row" id="install">
+  <div class="sheet">
+    <h2 data-p><span class="s" data-id="i0">Add Tellry to Chrome</span></h2>
+    <p data-p><span class="s" data-id="i1">It’s free.</span> <span class="s" data-id="i2">Add it, pin it to your toolbar, and open something you’ve been meaning to read.</span></p>
+    <p class="cta"><a class="add big" href="https://chromewebstore.google.com/detail/tellry/oldghehkhfmajhkcldgidjecopckgjdl?utm_source=website&amp;utm_medium=referral&amp;utm_campaign=tellry_install">Add to Chrome</a></p>
+  </div>
+  <aside class="side"><div class="stick">
+    <p class="cap">Click the puzzle piece, then the pin.</p>
+    <div class="ui bar-pic"><span class="address"></span><span class="pinned" hidden><svg class="logo" aria-hidden="true"><use href="#logo"/></svg></span><span class="puzzle"><svg class="i f" viewBox="0 0 24 24"><path d="M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20a2 2 0 0 0 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z"/></svg></span></div>
+    <div class="ui panel tight ext"><h3>Extensions</h3><p><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span>Tellry</span><button type="button" class="icon-btn" id="pin" aria-pressed="false" aria-label="Pin Tellry to the toolbar" title="Pin"><svg class="i" viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6"/></svg></button></p></div>
+    <div class="links"><button type="button" class="from" data-from="i0"><i><svg class="i f"><use href="#play"/></svg></i>Read aloud from here</button><a href="guide/install.html">Install and update</a></div>
+  </div></aside>
+</section>
+
+<section class="row last" id="features">
+  <div class="sheet">
+    <h2 data-p><span class="s" data-id="f0">What would you like to do?</span></h2>
+    <p data-p><span class="s" data-id="f1">Look up anything Tellry can do, and where to find it.</span></p>
+    <label class="sr page-search" for="how-search">Search what Tellry can do</label><input type="search" id="how-search" class="page-search" placeholder="Try “footnotes” or “offline”" autocomplete="off">
+    <div class="tasks">
+      <div class="group"><h3>Reading a page</h3>
+        <details name="task" data-task="page" data-where="top" data-also="article website start listen read aloud text to speech tts"><summary>Hear a whole page</summary>
+          <ol><li>Click the Tellry icon in the toolbar.</li><li>Press <b>Read this page</b>.</li></ol><p><a href="guide/reading.html">More in the guide</a></p></details>
+        <details name="task" data-task="from" data-where="start" data-also="middle skip jump sentence"><summary>Start partway down</summary>
+          <ol><li>Press <b>Start from…</b> in the popup.</li><li>Click any sentence. While Tellry is reading, hold <b>Alt</b> and click instead.</li></ol><p><a href="guide/reading.html#start-somewhere-else">More in the guide</a></p></details>
+        <details name="task" data-task="selection" data-where="start" data-also="selected passage highlight part"><summary>Hear only a few words or a paragraph</summary>
+          <ol><li>Select the text.</li><li>Right-click it and choose <b>Read selection aloud</b>.</li></ol><p><a href="guide/reading.html#read-only-a-selection">More in the guide</a></p></details>
+        <details name="task" data-task="panel" data-also="transcript search text rewind back forward 15 seconds"><summary>Follow the words in a side panel</summary>
+          <ol><li>Click the panel icon at the top of the popup.</li><li>Click any sentence there to jump to it. <b>Find</b> searches the text and <b>Chapters</b> goes to a heading.</li></ol><p><a href="guide/reading.html#follow-in-the-side-panel">More in the guide</a></p></details>
+        <details name="task" data-task="queue" data-where="top" data-also="playlist next list tabs later"><summary>Line up several pages</summary>
+          <ol><li>Press <b>Add to queue</b> on each page, or right-click a link and choose <b>Add link to reading queue</b>.</li><li>Press play in the queue.</li></ol><p><a href="guide/reading.html#queue-several-pages">More in the guide</a></p></details>
+        <details name="task" data-task="sleep" data-where="top" data-also="bed night timer stop moon"><summary>Fall asleep to it</summary>
+          <ol><li>Click the moon on the player.</li><li>Choose 15 to 60 minutes, or the end of the paragraph, chapter or page. The sound fades out at the end.</li></ol><p><a href="guide/reading.html#set-a-sleep-timer">More in the guide</a></p></details>
+        <details name="task" data-task="resume" data-also="position history continue remember place"><summary>Carry on where I stopped</summary>
+          <ol><li>Open <b>Settings</b>, then <b>Reading</b>.</li><li>Turn on <b>Remember where I stopped</b>. It’s off until you choose it.</li></ol><p><a href="guide/reading.html#carry-on-where-you-stopped">More in the guide</a></p></details>
+        <details name="task" data-task="skip" data-where="clutter" data-also="references maths tables headings clutter menus adverts"><summary>Leave out footnotes, comments or code</summary>
+          <ol><li>Open <b>Settings</b>, then <b>Reading</b> and find <b>Article content</b>.</li><li>Turn each one on or off.</li></ol><p><a href="guide/sound.html#choose-whats-read-in-an-article">More in the guide</a></p></details>
+        <details name="task" data-task="keys" data-also="shortcuts hotkeys mac option"><summary>Use the keyboard</summary>
+          <ol><li><b>Alt + Shift + R</b> plays and pauses.</li><li><b>Alt + Shift + ←</b> and <b>→</b> move by a sentence, and <b>↑</b> and <b>↓</b> change the speed.</li><li>Change any of them in <b>Settings</b>, under <b>Shortcuts &amp; help</b>.</li></ol><p><a href="guide/shortcuts.html">More in the guide</a></p></details>
+        <details name="task" data-task="move" data-also="position corner drag minimise"><summary>Move the player out of the way</summary>
+          <ol><li>Drag the dots on its left, or click them to pick a corner.</li><li>Tellry remembers the place for each site.</li></ol><p><a href="guide/display.html#move-the-player">More in the guide</a></p></details></div>
+      <div class="group"><h3>Voices and sound</h3>
+        <details name="task" data-task="voice" data-where="voices" data-also="accent british american male female change"><summary>Try another voice</summary>
+          <ol><li>Click the voice in the popup or on the player.</li><li>Press <b>Preview</b> to hear one, choose it, then press <b>Done</b>.</li></ol><p><a href="guide/voices.html#pick-a-voice">More in the guide</a></p></details>
+        <details name="task" data-task="compare" data-also="difference side by side"><summary>Compare two voices</summary>
+          <ol><li>Open <b>Settings</b>, then <b>Voices</b>.</li><li>Press <b>Compare voices</b> to hear the same passage in both.</li></ol><p><a href="guide/voices.html#compare-two-voices">More in the guide</a></p></details>
+        <details name="task" data-task="speed" data-where="speed" data-also="faster slower rate pause quick"><summary>Change the speed</summary>
+          <ol><li>Use <b>−</b> and <b>+</b> on the player, or the slider in the popup.</li><li>It goes from 0.5× to 3×, and the pitch stays the same.</li></ol><p><a href="guide/sound.html#set-the-pace">More in the guide</a></p></details>
+        <details name="task" data-task="say" data-where="names" data-also="pronunciation name wrong dictionary mispronounced"><summary>Fix how a word is said</summary>
+          <ol><li>Open <b>Settings</b>, then <b>Listening</b>.</li><li>Type the word under <b>Find</b>, and how it sounds under <b>Speak as</b>.</li><li>Press <b>Add rule</b>.</li></ol><p><a href="guide/sound.html#fix-a-pronunciation">More in the guide</a></p></details>
+        <details name="task" data-task="urls" data-also="links brackets citations references numbers"><summary>Skip web addresses and markers like [12]</summary>
+          <ol><li>Open <b>Settings</b>, then <b>Listening</b>.</li><li>Turn on <b>Skip URLs</b> and <b>Skip citations</b>.</li></ol><p><a href="guide/sound.html#skip-links-citations-and-brackets">More in the guide</a></p></details>
+        <details name="task" data-task="site" data-where="top" data-also="per site custom"><summary>Use a different voice on one website</summary>
+          <ol><li>Choose the voice and speed while you’re on the site.</li><li>Press <b>Save for this site</b> in the popup.</li></ol><p><a href="guide/sound.html#set-a-voice-or-speed-for-one-site">More in the guide</a></p></details>
+        <details name="task" data-task="languages" data-also="spanish french german japanese korean multilingual"><summary>Listen in other languages</summary>
+          <ol><li>Pick a voice for the language in <b>Settings</b>, under <b>Voices</b>. Supertonic, Piper and Kitten TTS have several.</li><li>For pages that mix languages, turn on <b>Switch voices by sentence</b> in <b>Settings</b>, under <b>Reading</b>.</li></ol><p><a href="guide/sound.html#read-more-than-one-language">More in the guide</a></p></details>
+        <details name="task" data-task="profiles" data-also="presets study modes"><summary>Change speed, skipping and highlights together</summary>
+          <ol><li>Open <b>Settings</b>, then <b>Reading</b>.</li><li>Choose a reading profile: Audiobook, Study, Research or Speed reading. You can save your own too.</li></ol><p><a href="guide/sound.html#switch-everything-at-once">More in the guide</a></p></details>
+        <details name="task" data-task="backup" data-also="fallback error spare second"><summary>Keep going if a voice fails</summary>
+          <ol><li>Open <b>Settings</b>, then <b>Fallbacks</b>.</li><li>Add up to three voices, in the order to try them.</li></ol><p><a href="guide/voices.html#set-backup-voices">More in the guide</a></p></details></div>
+      <div class="group"><h3>How it looks</h3>
+        <details name="task" data-task="highlight" data-where="look" data-also="colour color yellow underline word ruler fade dim focus"><summary>Change the highlight</summary>
+          <ol><li>Open <b>Settings</b>, then <b>Display</b>.</li><li>Pick a colour or an underline, and turn on the word highlight, fading or the ruler if you want them.</li></ol><p><a href="guide/display.html#highlight-the-text">More in the guide</a></p></details>
+        <details name="task" data-task="easier" data-where="pdf" data-also="dyslexia dyslexic font bigger large eyes accessibility"><summary>Make the text itself easier to read</summary>
+          <ol><li>Choose <b>Open in reader view</b> in the popup.</li><li>Press <b>Text</b> to change the typeface, size, spacing, line length and background. OpenDyslexic and Atkinson Hyperlegible are included.</li></ol><p><a href="guide/documents.html#make-it-comfortable-to-read">More in the guide</a></p></details>
+        <details name="task" data-task="dark" data-where="light" data-also="night theme black"><summary>Use dark mode</summary>
+          <ol><li>Tellry follows your browser, so set Chrome to dark and Tellry goes dark too.</li><li>Reader view can be dark by itself: press <b>Text</b>, then set <b>Background</b> to <b>Dark</b>.</li></ol><p><a href="guide/display.html#use-dark-mode">More in the guide</a></p></details></div>
+      <div class="group"><h3>Files, books and chats</h3>
+        <details name="task" data-task="pdf" data-where="pdf" data-also="document file paper columns reader"><summary>Hear a PDF</summary>
+          <ol><li>Press <b>Open a PDF…</b> in the popup, or right-click a link to one and choose <b>Open PDF in Tellry</b>.</li><li>Press <b>Read aloud</b>.</li></ol><p><a href="guide/documents.html#open-a-file-or-paste-text">More in the guide</a></p></details>
+        <details name="task" data-task="file" data-where="pdf" data-also="epub docx markdown txt paste ebook"><summary>Hear an e-book, a Word file or pasted text</summary>
+          <ol><li>Press <b>Open file or text…</b> in the popup.</li><li>Choose a file, drop one on the page or paste your text.</li><li>Press <b>Read aloud</b>.</li></ol><p><a href="guide/documents.html#open-a-file-or-paste-text">More in the guide</a></p></details>
+        <details name="task" data-task="scan" data-where="photo" data-also="ocr image picture screenshot recognise"><summary>Hear a scan, a photo or part of the screen</summary>
+          <ol><li>Right-click a picture and choose <b>Read text in image</b>.</li><li>For a scanned PDF, open it and choose <b>Run offline OCR</b>.</li><li>For anything else, choose <b>Read screen region (OCR)</b> in the popup and draw a box.</li></ol><p><a href="guide/documents.html#read-a-scan-or-a-picture">More in the guide</a></p></details>
+        <details name="task" data-task="docs" data-where="doc" data-also="google docs drive"><summary>Hear a Google Doc</summary>
+          <ol><li>Open the document.</li><li>Press <b>Read this document</b> in the popup.</li></ol><p><a href="guide/docs-and-kindle.html#google-docs">More in the guide</a></p></details>
+        <details name="task" data-task="kindle" data-where="kindle" data-also="amazon ebook book"><summary>Hear a Kindle book</summary>
+          <ol><li>Open the book in Kindle Cloud Reader.</li><li>Press <b>Read this page</b>. Tellry turns the pages.</li><li>Tellry isn’t connected with Amazon, so check that its terms allow this.</li></ol><p><a href="guide/docs-and-kindle.html#kindle">More in the guide</a></p></details>
+        <details name="task" data-task="chat" data-where="chat" data-also="ai chatbot message automatic"><summary>Hear replies from ChatGPT, Claude, Gemini or Discord</summary>
+          <ol><li>Press <b>Read latest reply</b> in the popup. In Discord it’s <b>Read latest message</b>.</li><li>To hear each new reply by itself, turn on <b>Read new replies automatically</b> in <b>Chat settings</b>.</li></ol><p><a href="guide/chats.html">More in the guide</a></p></details>
+        <details name="task" data-task="email" data-also="gmail outlook mail webmail"><summary>Hear an email</summary>
+          <ol><li>Open the message in your browser.</li><li>Press <b>Read this page</b>, or select part of it and choose <b>Read selection aloud</b>.</li></ol><p><a href="guide/chats.html#email">More in the guide</a></p></details></div>
+      <div class="group"><h3>Saving and keeping</h3>
+        <details name="task" data-task="mp3" data-where="save" data-also="download audio file podcast export phone pdf web page article text convert"><summary>Save something as an MP3</summary>
+          <ol><li>Press <b>Save as audio…</b> in the popup.</li><li>Check the voice, the length and the cost.</li><li>Press <b>Make the MP3</b>.</li></ol><p><a href="guide/save-audio.html#make-an-mp3">More in the guide</a></p></details>
+        <details name="task" data-task="book" data-where="save" data-also="m4b chapters epub pdf"><summary>Make an audiobook</summary>
+          <ol><li>Open the book in reader view and press <b>Save as audio…</b></li><li>Choose numbered MP3s, or one M4B with chapters.</li><li>Press <b>Make audiobook</b>.</li></ol><p><a href="guide/audiobooks.html">More in the guide</a></p></details>
+        <details name="task" data-task="library" data-also="bookmark note favourite collection"><summary>Save a page or mark a passage</summary>
+          <ol><li>Start reading, then open the side panel.</li><li><b>Save</b> keeps the page and your place. <b>Bookmark</b> marks the current sentence.</li></ol><p><a href="guide/library.html">More in the guide</a></p></details>
+        <details name="task" data-task="offline" data-also="plane train flight wifi download read to me offline voices download voice"><summary>Listen without the internet</summary>
+          <ol><li>Open <b>Settings</b>, then <b>Voices</b> and choose <b>Offline voices</b>.</li><li>Pick a voice and press <b>Download now</b>.</li><li>Wait until it says <b>Ready offline</b>.</li></ol><p><a href="guide/offline.html#download-a-voice">More in the guide</a></p></details>
+        <details name="task" data-task="newpc" data-also="backup sync transfer settings"><summary>Move to another computer</summary>
+          <ol><li>Open <b>Settings</b>, then <b>Backups &amp; sync</b> and press <b>Download backup</b>.</li><li>On the new computer, open the same page and drop the file under <b>Restore</b>.</li></ol><p><a href="guide/backups.html#move-to-another-computer">More in the guide</a></p></details></div>
+      <div class="group"><h3>Privacy, keys and cost</h3>
+        <details name="task" data-task="private" data-where="privacy" data-also="private local secure offline data"><summary>Keep everything on my computer</summary>
+          <ol><li>Open <b>Settings</b>, then <b>Voices</b>.</li><li>Turn on <b>On-device only</b> and <b>Strict offline</b>.</li></ol><p><a href="guide/offline.html#keep-everything-on-your-computer">More in the guide</a></p></details>
+        <details name="task" data-task="paid" data-also="api key cloud premium paid"><summary>Use OpenAI, ElevenLabs, Gemini, Google Cloud or OpenRouter</summary>
+          <ol><li>Make a key on the service’s website. They charge you directly.</li><li>Add it in <b>Settings</b>, under <b>API keys</b>.</li><li>Choose the service in <b>Settings</b>, under <b>Voices</b>.</li></ol><p><a href="guide/keys-and-costs.html#add-a-key">More in the guide</a></p></details>
+        <details name="task" data-task="spent" data-also="cost bill money usage price"><summary>See what I’ve spent</summary>
+          <ol><li>Open <b>Settings</b>, then <b>Usage &amp; spend</b>.</li><li>It adds up each voice from published prices, so treat it as an estimate.</li></ol><p><a href="guide/keys-and-costs.html#see-what-youve-used">More in the guide</a></p></details>
+        <details name="task" data-task="limit" data-also="budget cap money"><summary>Set a spending limit</summary>
+          <ol><li>Open <b>Settings</b>, then <b>Usage &amp; spend</b> and set an amount for the month.</li><li>Choose whether Tellry warns you, stops paid voices or switches to a free one.</li></ol><p><a href="guide/keys-and-costs.html#set-a-monthly-spending-limit">More in the guide</a></p></details>
+        <details name="task" data-task="server" data-also="self hosted kokoro fastapi localai"><summary>Use my own speech server</summary>
+          <ol><li>Open <b>Settings</b>, then <b>Voices</b> and choose <b>Your server</b>.</li><li>Fill in its address, model and voices, then press <b>Test server</b>.</li></ol><p><a href="guide/servers.html">More in the guide</a></p></details></div>
+      <div class="group"><h3>When something’s wrong</h3>
+        <details name="task" data-task="nothing" data-also="broken not working silent"><summary>Nothing happens when I press Read</summary>
+          <ol><li>Reload the page and try again.</li><li>Browsers don’t let extensions run on their own pages or in the Chrome Web Store.</li></ol><p><a href="guide/problems.html#nothing-happens-when-i-press-read">More in the guide</a></p></details>
+        <details name="task" data-task="slow" data-also="loading wait slow download"><summary>The voice takes a long time to start</summary>
+          <ol><li>The first time, a voice on your computer has to download. After that it takes a few seconds.</li><li>Download it ahead of time under <b>Offline voices</b>.</li></ol><p><a href="guide/problems.html#the-voice-takes-a-long-time-to-start">More in the guide</a></p></details>
+        <details name="task" data-task="stutter" data-also="stutter gaps choppy lag"><summary>Speech stops and starts</summary>
+          <ol><li>Turn the speed down, or close other heavy tabs.</li><li>Try a lighter voice, such as Phonon.</li></ol><p><a href="guide/problems.html#speech-stops-and-starts">More in the guide</a></p></details>
+        <details name="task" data-task="wrong" data-also="missing incorrect"><summary>It reads the wrong part of the page</summary>
+          <ol><li>Select the part you want.</li><li>Right-click it and choose <b>Read selection aloud</b>.</li></ol><p><a href="guide/problems.html#it-reads-the-wrong-part-of-the-page">More in the guide</a></p></details>
+        <details name="task" data-task="report" data-also="bug feedback help contact github"><summary>Tell someone about a problem</summary>
+          <ol><li>If the player shows an error, press <b>Copy details</b>.</li><li>Open <b>Settings</b>, then <b>Shortcuts &amp; help</b> and choose <b>Send feedback or report an issue</b>.</li></ol><p><a href="guide/problems.html#report-a-problem">More in the guide</a></p></details></div>
+    </div>
+  </div>
+  <aside class="side"><div class="stick"><div class="ui answer" aria-live="polite"></div></div></aside>
+</section>
+
+</main>
+
+<footer class="deskwide foot">
+  <p>Tellry is a free, open-source text-to-speech extension for Chrome. It has no accounts and no tracking.</p>
+  <nav aria-label="More"><a href="guide/">Guide</a><a href="privacy.html">Privacy policy</a><a href="https://github.com/jayjay181818/Tellry/releases">Releases</a><a href="https://github.com/jayjay181818/Tellry">Source code</a><a href="guide/problems.html#report-a-problem">Report a problem</a></nav>
+  <p class="notes">Tellry is based on <a href="https://github.com/swrdfish/Narro">Narro by swrdfish</a>. Its own code has the <a href="https://github.com/jayjay181818/Tellry/blob/master/LICENSE">MIT licence</a>. The libraries, voices and data it uses keep their own, listed in the <a href="https://github.com/jayjay181818/Tellry/blob/master/THIRD_PARTY_NOTICES.md">third-party notices</a>. This page is read by Phonon voices, made by Gradium. Kindle is a trademark of Amazon.com, Inc., which isn’t connected with Tellry.</p>
+</footer>
+
+<div id="lamp"></div>
+<div id="ruler" hidden></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="player" hidden>
+  <div class="full" role="region" aria-label="Tellry player">
+    <div class="prow">
+      <button type="button" class="grip" aria-label="Move player" aria-haspopup="menu" aria-expanded="false" title="Drag, or click for Position"><svg viewBox="0 0 24 24"><path d="M8 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm8 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm-8 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm8 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm-8 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm8 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg></button>
+      <button type="button" class="icon prev" aria-label="Previous sentence" title="Previous sentence"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+      <button type="button" class="play" aria-label="Play" title="Play"></button>
+      <button type="button" class="icon next" aria-label="Next sentence" title="Next sentence"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+      <span class="sep"></span>
+      <button type="button" class="icon small slower" aria-label="Slower" title="Slower"><svg viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></svg></button><span class="rate"></span><button type="button" class="icon small faster" aria-label="Faster" title="Faster"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
+      <span class="sep"></span>
+      <span class="viz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <button type="button" class="info" data-to="voices" title="Choose another voice"><span class="text"></span></button>
+      <button type="button" class="icon sleep" aria-label="Sleep timer" aria-haspopup="menu" aria-expanded="false" title="Sleep timer"><svg><use href="#moon"/></svg><span class="sleep-pill" hidden></span></button>
+      <button type="button" class="pick" data-do="pick" aria-label="Choose where to start" aria-pressed="false" title="Choose where to start: click any sentence"><svg viewBox="0 0 24 24"><path d="M11 2h2v4h-2zm0 16h2v4h-2zM2 11h4v2H2zm16 0h4v2h-4zm-6-4a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></button>
+      <button type="button" class="icon settings" data-to="look" aria-label="Settings" title="Settings"><svg><use href="#gear"/></svg></button>
+      <button type="button" class="icon min" aria-label="Minimise player" title="Minimise"><svg viewBox="0 0 24 24"><path d="M6 17h12v2H6z"/></svg></button>
+      <button type="button" class="icon close" aria-label="Close player" title="Close (stops reading)"><svg viewBox="0 0 24 24"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7l-1.4-1.4L9.2 12 2.9 5.7l1.4-1.4 6.3 6.3 6.3-6.3z" transform="translate(1.4 0)"/></svg></button>
+    </div>
+    <div class="seek"><span class="pos"></span><div class="pbar" role="group" aria-label="Jump to a paragraph"></div><span class="seek-end"><span class="buffer-time"></span><span class="para"></span></span></div>
+  </div>
+  <div class="mini" role="region" aria-label="Tellry player, minimised" hidden><button type="button" class="ring" aria-label="Play"></button><button type="button" class="icon expand" aria-label="Show full player" title="Show full player"><svg viewBox="0 0 24 24"><path d="M14 3h7v7h-2V6.4l-5.3 5.3-1.4-1.4L17.6 5H14zM3 14h2v3.6l5.3-5.3 1.4 1.4L6.4 19H10v2H3z"/></svg></button></div>
+  <div class="menu place-menu" role="menu" aria-label="Position" hidden></div>
+  <div class="menu sleep-menu" role="menu" aria-label="Sleep timer" hidden></div>
+</div>
+<div class="sr" id="said" role="status" aria-live="polite"></div>
 </body>
 </html>

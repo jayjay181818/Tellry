@@ -14,12 +14,12 @@
 //   node build.mjs && node scripts/smoke-reader-pdf.mjs [dist]
 // CHROME_FOR_TESTING names the browser (see smoke-kit.mjs).
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makePdf } from '../test/pdf-fixture.js';
-import { launchWithExtension, openSettings, startServer, tabIdOf, until, wait, whenShown, loadedAt } from './smoke-kit.mjs';
+import { launchWithExtension, openSettings, startServer, tabIdOf, until, wait, whenShown, loadedAt, removeFolder } from './smoke-kit.mjs';
 
 // Each PDF opens with its own words, so each reading asks the speech server afresh (Tellry keeps
 // clips it has spoken, and would play a repeated one from there).
@@ -83,7 +83,9 @@ try {
     page.on('pageerror', (error) => problems.push(`reader: ${error.message}`));
     return page;
   };
-  // Clicks `selector` on `popup` and resolves to the reader page it opens (at `prefix`).
+  // Clicks `selector` on `popup` and resolves to the reader page it opens (at `prefix`). Leave out a
+  // &read= there: the page drops it from its address as it opens, and on a busy computer news of both
+  // addresses can come together, so that only the second is ever seen.
   async function readerFrom(popup, selector, prefix) {
     const known = new Set(browser.targets());
     const opened = browser.waitForTarget((t) => !known.has(t) && t.url().startsWith(prefix), { timeout: 30000 });
@@ -260,7 +262,7 @@ try {
   assert.equal(await popup.evaluate(() => document.querySelector('#read').textContent.trim()), 'Read this PDF');
   start = server.speech.length;
   const pdfUrl = encodeURIComponent(`${server.origin}/book.pdf`);
-  const readHere = await readerFrom(popup, '#read', `${readerUrl}?pdf=${pdfUrl}&read=toggle`);
+  const readHere = await readerFrom(popup, '#read', `${readerUrl}?pdf=${pdfUrl}`);
   await shownText(readHere);
   const readClip = await until(() => server.speech[start], 'reading to start by itself, as asked on the PDF tab', { timeout: 20000 });
   assert.match(readClip, /^A book on its own tab/);
@@ -281,11 +283,12 @@ try {
   // The shortcut's path (start-reading for the PDF's tab) goes the same way.
   {
     const known = new Set(browser.targets());
-    const opened = browser.waitForTarget((t) => !known.has(t) && t.url().startsWith(`${readerUrl}?pdf=${pdfUrl}&read=pick`), { timeout: 15000 });
+    const opened = browser.waitForTarget((t) => !known.has(t) && t.url().startsWith(`${readerUrl}?pdf=${pdfUrl}`), { timeout: 15000 });
     const reply = await settingsPage.evaluate((tab) => chrome.runtime.sendMessage({ type: 'start-reading', tabId: tab, mode: 'pick' }), pdfTabId);
     assert.deepEqual(reply, { ok: true, reader: 'pdf' });
     const page = await loadedAt(watch(await (await opened).page()), readerUrl);
     await shownText(page);
+    await page.waitForFunction(() => document.documentElement.classList.contains('ai-reader-picking'), { timeout: 10000 });
     await page.close();
     console.log('Choose where to start on a PDF tab opens it in reader view to choose there');
   }
@@ -301,12 +304,13 @@ try {
   assert.equal(await elsewhere.evaluate(() => document.querySelector('#pdf-allow').textContent), 'Allow access to localhost');
   assert.equal((await view(elsewhere)).loading, false);
   console.log('A PDF on a site Tellry has no access to offers', JSON.stringify(await elsewhere.evaluate(() => document.querySelector('#pdf-access-text').textContent)));
-  // Chrome asks the person; headless Chrome can't, and says no. That's said, with the way round it.
+  // Chrome asks the person; an older headless Chrome can't, and says no at once. That's said, with the
+  // way round it. A current one leaves its question open, so waiting longer only takes longer.
   await elsewhere.click('#pdf-allow');
   const refused = await until(async () => {
     const text = await status(elsewhere);
     return /wasn't given access to localhost/.test(text) && text;
-  }, 'the refusal to be said', { timeout: 15000 }).catch(() => null);
+  }, 'the refusal to be said', { timeout: 3000 }).catch(() => null);
   console.log('Allow access, refused:', refused ? JSON.stringify(refused) : '(Chrome showed its question; not answered here)');
   await elsewhere.close();
 
@@ -353,7 +357,7 @@ try {
     await settled(real);
     assert.equal(await real.evaluate(() => document.querySelector('#read').textContent.trim()), 'Read this PDF');
     start = server.speech.length;
-    const reader = await readerFrom(real, '#read', `${readerUrl}?pdf=${encodeURIComponent(`${other}/toolbar.pdf`)}&read=toggle`);
+    const reader = await readerFrom(real, '#read', `${readerUrl}?pdf=${encodeURIComponent(`${other}/toolbar.pdf`)}`);
     await shownText(reader);
     const clip = await until(() => server.speech[start], 'reading the PDF with only the toolbar click\'s access', { timeout: 20000 });
     assert.match(clip, /^A book opened from the toolbar/);
@@ -374,7 +378,7 @@ try {
     await settled(localPopup);
     assert.equal(await localPopup.evaluate(() => document.querySelector('#read').textContent.trim()), 'Read this PDF');
     start = server.speech.length;
-    const localReader = await readerFrom(localPopup, '#read', `${readerUrl}?pdf=${encodeURIComponent(localUrl)}&read=toggle`);
+    const localReader = await readerFrom(localPopup, '#read', `${readerUrl}?pdf=${encodeURIComponent(localUrl)}`);
     await shownText(localReader);
     const localClip = await until(() => server.speech[start], 'reading the local PDF after the toolbar press', { timeout: 20000 });
     assert.match(localClip, /^A book on this computer/);
@@ -390,5 +394,5 @@ try {
 } finally {
   await chrome.close();
   await server.close();
-  rmSync(scratch, { recursive: true, force: true });
+  removeFolder(scratch);
 }

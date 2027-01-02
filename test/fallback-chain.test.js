@@ -80,7 +80,8 @@ test('Fallback chain: rows show the main voice, each fallback and the empty slot
     ['empty', '3rd fallback', 'None', false],
   ]);
   assert.equal(rows[1].details, 'Not set up now: skipped while reading until it is');
-  const usable = chainRows(s, catalogFor(s, { engines: ['kokoro', 'gemini'], models }));
+  const today = new Date(2026, 11, 15); // before Gemini's price goes up on 1 January 2027
+  const usable = chainRows(s, catalogFor(s, { engines: ['kokoro', 'gemini'], models, today }));
   assert.deepEqual([usable[1].name, usable[1].costLabel, usable[1].usable], ['Google Gemini · Kore', '$0.0135/min', true]);
   assert.equal(describeTarget(s, { engine: 'system', options: { voiceName: '' } }), 'System voices · Default');
 });

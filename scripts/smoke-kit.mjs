@@ -53,6 +53,9 @@ export async function until(check, what, { timeout = 15000, every = 50 } = {}) {
   }
 }
 
+/** Deletes a temporary folder. Windows refuses while Chrome's last processes still have files open there, so it's tried for up to 11 seconds. */
+export const removeFolder = (path) => rmSync(path, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+
 // Speech-like audio: bursts of tone ("words") between silences, as 16-bit mono WAV.
 export function speechLikeWav(rate = 24000) {
   const parts = [[0.15, 0], [0.35, 1], [0.1, 0], [0.4, 1], [0.1, 0], [0.35, 1], [0.45, 0], [0.4, 1], [0.1, 0], [0.5, 1], [0.2, 0]];
@@ -98,7 +101,14 @@ export function startServer(pages = {}, { speechAnswer = null, speechDelay = 0 }
     }
     const page = pages[path];
     // A page may be given `delay` (ms) before it's sent, as a slow site's would be.
-    const send = () => res.writeHead(200, { 'content-type': page.type || 'text/html; charset=utf-8', ...(page.headers || {}) }).end(page.body);
+    // With `ranges`, part of it can be asked for, as Chrome does to start a recording partway through.
+    const send = () => {
+      const headers = { 'content-type': page.type || 'text/html; charset=utf-8', ...(page.headers || {}) };
+      const [, from, to] = (page.ranges && /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '')) || [];
+      if (!from) return res.writeHead(200, headers).end(page.body);
+      const last = Math.min(to ? Number(to) : Infinity, page.body.length - 1);
+      return res.writeHead(206, { ...headers, 'accept-ranges': 'bytes', 'content-range': `bytes ${from}-${last}/${page.body.length}` }).end(page.body.subarray(Number(from), last + 1));
+    };
     if (page) return page.delay ? setTimeout(send, page.delay) : send();
     res.writeHead(404, cors).end();
   });
@@ -128,7 +138,7 @@ export async function launchWithExtension(dist, { hosts = ['http://127.0.0.1/*']
   return {
     browser, id, version: await browser.version(),
     close: async () => {
-      try { await browser.close(); } finally { if (!kept) rmSync(extension, { recursive: true, force: true }); }
+      try { await browser.close(); } finally { if (!kept) removeFolder(extension); }
     },
   };
 }

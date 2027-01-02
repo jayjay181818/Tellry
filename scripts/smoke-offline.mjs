@@ -2,10 +2,10 @@
 // only, pin two deterministic byte arrays instead of loading a model from the web.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { copyExtension, launchWithExtension, openSettings } from './smoke-kit.mjs';
+import { copyExtension, launchWithExtension, openSettings, removeFolder } from './smoke-kit.mjs';
 import { modelPacks } from '../src/model-downloads.js';
 import { CACHE_NAME, resolvePin } from '../src/model-integrity.js';
 import { IN_BROWSER_ENGINES } from '../src/on-device.js';
@@ -137,6 +137,6 @@ try {
   console.log('PASS: privacy switch, saved choice, blocked previews, cancellation, offline verification, repair and removal');
 } finally {
   await run?.close();
-  rmSync(userDataDir, { recursive: true, force: true, maxRetries: 3 });
-  rmSync(extension, { recursive: true, force: true });
+  removeFolder(userDataDir);
+  removeFolder(extension);
 }

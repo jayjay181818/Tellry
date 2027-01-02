@@ -322,7 +322,10 @@ The one list of what may leave this computer. Preferences travel flat, as
 
 Never listed, so never in a backup or in sync: any `apiKey`, `localServer`, `kitten.remembered`
 (each Kitten model's last voice, kept on this computer), a saved server's `cost`, reading positions,
-usage, and any setting added later until it is added here.
+usage, and any setting added later until it is added here. `retiredModels` stays here too: for each
+engine, the model a saved choice moved on from when its provider shut it down (`settings.js`
+bringUpToDate). So does the `modelNotices` item in `chrome.storage.local`, outside the settings: the
+retired models whose note in the player was closed (`src/model-notice.js`).
 
 A voice id is kept as the engine names it, so Gemini's extended library voices and ElevenLabs's
 library voices travel like built-in ones. A Gemini voice an account made (`gemini-voices.js`) is

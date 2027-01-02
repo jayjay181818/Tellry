@@ -3,6 +3,7 @@
 // runner (export-runner.js) with what an export leaves unfinished, and single-attempt requests.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { withClock } from './helpers/with-clock.js';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { exportAudio, BLOCK_PAUSE } from '../src/audio-export.js';
@@ -302,7 +303,7 @@ function runner(options = {}) {
     removeFile: removeExportFile,
     makeEncoder: options.makeEncoder ?? (() => asyncEncoder()),
     decode: async () => tone(0.5),
-    getClip: async (job, text, signal) => { jobs.push(job); return options.getClip ? options.getClip(job, text, signal) : new Blob([text]); },
+    getClip: async (job, text, signal, _choice, _mark, onWait) => { jobs.push(job); return options.getClip ? options.getClip(job, text, signal, onWait) : new Blob([text]); },
     beforeClip: options.noCheck ? undefined : async (exportId, _job, clip) => { checks.push([exportId, clip.index]); await options.beforeClip?.(clip); },
     announce: (m) => messages.push(m),
     urls: {
@@ -409,9 +410,25 @@ test('a refusal or failure before any clip reports no partial and leaves nothing
   assert.equal(storage.partial, null);
 });
 
+test('a wait at the voice\'s limit is announced once, shows in the status, and ends with the clip', async () => {
+  let release;
+  const gate = new Promise((r) => (release = r));
+  const r = runner({ getClip: async (_job, text, _signal, onWait) => {
+    if (text === 'b') { onWait(); onWait(); await gate; }
+    return new Blob([text]);
+  } });
+  r.exports.start({ exportId: 'e1', clips: clipsOf('a', 'b', 'c'), receipt });
+  for (let i = 0; i < 100 && !r.exports.status('e1').waiting; i++) await new Promise((res) => setTimeout(res, 5));
+  assert.deepEqual(r.exports.status('e1'), { running: true, exportId: 'e1', completedClips: 1, totalClips: 3, seconds: 0.5, waiting: true });
+  release();
+  await r.finished('e1');
+  const progress = r.messages.filter((m) => m.type === 'export-progress').map((m) => [m.completedClips, !!m.waiting]);
+  assert.deepEqual(progress, [[0, false], [1, false], [1, true], [2, false], [3, false]]);
+});
+
 // --- Single attempt, and the check in the background ------------------------------------------
 
-test('an export asks a voice service once (singleAttempt): no retry goes round the check before the clip', async () => {
+test('an export asks a voice service once (singleAttempt): no retry goes round the check before the clip', async (t) => {
   const settingsFor = (engine, fields) => ({ ...structuredClone(DEFAULT_SETTINGS), engine, [engine]: { ...DEFAULT_SETTINGS[engine], ...fields } });
   const cases = {
     openai: settingsFor('openai', { apiKey: 'sk-test', model: 'gpt-4o-mini-tts' }),
@@ -438,7 +455,7 @@ test('an export asks a voice service once (singleAttempt): no retry goes round t
     // Ordinary playback still retries.
     calls = 0;
     globalThis.fetch = async () => { calls++; return new Response('', { status: 503 }); };
-    await assert.rejects(synthesize(cases.openai, 'Hello.', { signal: AbortSignal.timeout(20_000) }));
+    await assert.rejects(withClock(t, () => synthesize(cases.openai, 'Hello.', { signal: AbortSignal.timeout(20_000) })), { status: 503 });
     assert.equal(calls, 3);
   } finally {
     globalThis.fetch = realFetch;

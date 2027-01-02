@@ -1,0 +1,83 @@
+/* The guide's practice windows (walk.js). The windows themselves are drawn by ../../windows.css. */
+.guide figure.try { padding: 18px 22px 20px; text-align: left; }
+.try-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; font-size: 18px; line-height: 1.4; }
+.try-count { font-size: 16px; }
+.try-say { min-height: 3.1em; margin-top: 2px; font-size: 17px; line-height: 1.5; }
+.try-desk { display: grid; align-content: center; justify-items: center; gap: 12px; padding: 14px 0 18px; }
+.try-desk:focus { outline: 0; }
+.try-trial { position: absolute; visibility: hidden; left: 22px; right: 22px; align-content: start; }
+.guide figure.try { position: relative; }
+.try-foot { display: flex; align-items: center; gap: 18px; min-height: 46px; }
+.try-foot .button { min-height: 42px; border: 0; background: var(--solid); color: var(--solid-fg); font: 700 17px/1.3 var(--page); cursor: pointer; }
+.try-foot .button:hover { background: var(--solid-hover); }
+.try-again { padding: 8px 0; border: 0; background: none; color: inherit; font: 16px/1.3 var(--page); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* The step it's at, in the list above. */
+.guide li[aria-current=step] { background: linear-gradient(var(--mark), var(--mark)); color: #1a1917; box-shadow: 0 0 0 4px var(--mark); border-radius: 1px; }
+
+/* --- What's in the windows --- */
+.try .ui { width: 100%; max-width: 460px; font-size: 14px; line-height: 1.45; }
+.try .popup { max-width: 330px; }
+.try .bar-pic { max-width: 460px; }
+.try span.btn { cursor: default; }
+.try span.btn:hover { background: var(--win); border-color: var(--btn-line); }
+.try span.btn.small:hover { background: var(--field); border-color: var(--line); }
+.try span.btn.primary:hover { background: var(--solid); border-color: var(--solid); }
+.try a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.try .btn.off { opacity: 0.5; }
+.try .ui h3 { margin: 0; font: 650 16px/1.3 var(--ui); }
+.try .logo { display: block; border-radius: 24%; }
+.try .wordmark { display: flex; align-items: center; }
+.try dl, .try dd { margin: 0; }
+.try .field { display: block; }
+.try-field { display: block; min-height: 34px; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--win); color: var(--ink); font-size: 14px; }
+.try .field .try-field { margin: 0; color: var(--ink); font-size: 14px; }
+.try-field.tall { min-height: 64px; color: var(--muted); }
+.try-reader.ui { gap: 0; max-width: 560px; padding: 0; overflow: hidden; }
+.try-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--field); }
+.try-actions { display: flex; gap: 8px; }
+.try-open { display: grid; gap: 10px; padding: 18px; }
+.try-drop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px; border: 1px dashed var(--line-strong); border-radius: 10px; background: var(--field); color: var(--muted); }
+.try-page { padding: 18px 22px 22px; font: 18px/1.6 var(--page); }
+.try-title { display: table; margin-bottom: 8px; font-size: 23px; line-height: 1.3; }
+.try-para { display: block; margin-top: 10px; }
+.try-page .on { background: #ffe066; color: #111; }
+.try-files .try-file, .try-options > * { display: block; width: 100%; padding: 7px 10px; border: 0; border-radius: 7px; background: none; text-align: left; }
+.try-files span.try-file, .try-options span { color: var(--muted); }
+.try button.try-file, .try-options button { background: color-mix(in srgb, var(--accent) 16%, var(--win)); cursor: pointer; }
+.try-options { padding: 4px; border: 1px solid var(--line-strong); border-radius: 8px; }
+.try-player.ui { display: flex; align-items: center; gap: 12px; max-width: 320px; padding: 9px 14px; border-radius: 20px; }
+.try-scan { width: min(100%, 420px); padding: 26px 24px 30px; background: linear-gradient(90deg, #c9c7c3, #eceae6 12%, #efeeea); color: #2b2926; font: 700 15px/1.6 "Courier New", Courier, monospace; box-shadow: 0 8px 20px rgb(var(--shade) / 0.3); }
+.try-scan > div { display: grid; gap: 12px; rotate: -1.2deg; }
+.try-scanning { position: relative; width: min(100%, 420px); overflow: hidden; }
+.try-scanning::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 40px; background: linear-gradient(transparent, rgb(255 255 255 / 0.85)); animation: try-scan 1.2s ease-in-out infinite alternate; }
+@keyframes try-scan { from { translate: 0 -40px; } to { translate: 0 280px; } }
+.try-desk > .made { width: 100%; max-width: 420px; padding: 10px 14px; border-radius: 10px; background: var(--win); font: 14px/1.4 var(--ui); }
+.made-bar i { animation: try-fill var(--wait) linear forwards; }
+@keyframes try-fill { to { width: 100%; } }
+.try-formats { display: grid; gap: 4px; }
+.try-formats > * { display: flex; align-items: center; gap: 9px; padding: 5px 7px; border: 0; border-radius: 7px; background: none; text-align: left; }
+.try-formats button { cursor: pointer; }
+.try-formats i { flex: none; width: 16px; height: 16px; border: 2px solid var(--line-strong); border-radius: 50%; }
+.try-formats i.on { border-color: var(--accent-text); background: radial-gradient(var(--accent-text) 45%, transparent 50%); }
+.try-made { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.try audio { width: 100%; max-width: 460px; }
+.try-book.ui { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 16px; }
+.guide .try-book img { width: 100%; height: auto; border-radius: 5px; box-shadow: none; }
+.try-chapters { display: grid; gap: 6px; margin-top: 10px; }
+.try-chapters .btn { justify-content: flex-start; text-align: left; }
+.try-switch { flex: none; width: 36px; height: 20px; border-radius: 99px; background: radial-gradient(circle at 10px, #fff 8px, var(--off) 8.5px); }
+.try .switch-row { cursor: default; }
+.try-open-row { padding: 9px 10px; border: 0; border-top: 1px solid var(--line); border-radius: 8px; background: none; text-align: left; font-weight: 650 !important; cursor: pointer; }
+.try-open-row::before { content: "▶"; margin-right: 8px; font-size: 11px; }
+.try-state .ready { color: var(--accent-text); }
+.try-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 860px) {
+  .guide figure.try { padding: 16px 14px 18px; }
+  .try-trial { left: 14px; right: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .try *, .try *::after { animation: none !important; transition: none !important; }
+  .made-bar i { width: 70%; }
+}
+@media print { .try { display: none; } }
