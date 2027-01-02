@@ -24,9 +24,9 @@ An engine is what makes the speech. Open **Settings → Voices** to compare them
 
 If you use OpenAI, check [whether your model changes on 6 January](keys-and-costs.md#openai-voices-on-6-january-2027). If you use Gemini, see [what to do when Google limits requests](problems.md#gemini-asks-tellry-to-slow-down).
 
-## Google Cloud Text-to-Speech
+## Google Cloud
 
-Tellry starts with a voice that runs on your computer. To use Google Cloud instead, [add a Google Cloud key](keys-and-costs.md#google-cloud-text-to-speech), then choose **Google Cloud TTS** in **Settings → Voices** and allow access to Google.
+Tellry starts with a voice that runs on your computer. To use Google Cloud instead, [add a Google Cloud key](keys-and-costs.md#google-cloud), then choose **Google Cloud TTS** in **Settings → Voices** and allow access to Google.
 
 The starter list includes US and UK English. With your key, Tellry can get more voices from Google. Press **Refresh voices** for the latest list. If that fails, the saved list stays available. Speaking still needs an internet connection.
 

@@ -64,7 +64,7 @@ The guide describes the latest release. Changes that aren't released yet are in 
 |---|---|---|
 | **Cloud** | OpenAI | `gpt-realtime-2.1-mini` and `gpt-realtime-2.1` (the current models, with style instructions); `gpt-4o-mini-tts` until OpenAI retires it on 6 January 2027 |
 | | ElevenLabs | Eleven v4, v4 Turbo, v3, Multilingual v2 and Flash v2.5. The picker lists the voices available to your account. |
-| | Google Cloud TTS | Optional, with your own Cloud Text-to-Speech key. Starts with English. Choose a language and region in Settings and use Refresh voices to update the list. [Setup and costs](site/guide/keys-and-costs.md#google-cloud-text-to-speech) |
+| | Google Cloud TTS | Optional, with your own Cloud Text-to-Speech key. Starts with English. Choose a language and region in Settings and use Refresh voices to update the list. [Setup and costs](site/guide/keys-and-costs.md#google-cloud) |
 | | Google Gemini | The 30 built-in voices appear first. Use your Gemini key to browse Google's extended voice library. |
 | | [OpenRouter](https://openrouter.ai) | One key for speech models from many providers |
 | **In your browser** | Kokoro-82M | 8 voices in English |

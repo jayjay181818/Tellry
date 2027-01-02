@@ -85,8 +85,8 @@ test('what the page says about Tellry is true of the extension', () => {
   }
   assert.equal(all('.voice').length, 6);
   const engines = new Set([...read('src/options.html').matchAll(/class="engine" data-engine="(\w+)"/g)].map((match) => match[1]));
-  assert.equal(engines.size, 11);
-  assert.match(page, /Tellry has ten more engines/);
+  assert.equal(engines.size, 12);
+  assert.match(page, /Tellry has eleven more engines/);
   const newEnough = `Chrome ${JSON.parse(read('manifest.json')).minimum_chrome_version} or newer`;
   assert.ok(page.includes(`Needs ${newEnough}`));
   assert.ok(read('scripts/build-guide.mjs').includes(`Needs ${newEnough}`));

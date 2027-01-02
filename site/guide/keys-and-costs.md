@@ -13,7 +13,7 @@ For Gemini, you must be 18 or over. Check [Google's terms](https://aistudio.goog
 
 ![The API keys page with three ways to keep keys and a list of services, each with an Add button](images/api-keys.webp "You can change or delete each key here. Deleting it from Tellry doesn't cancel it with the service.")
 
-## Google Cloud Text-to-Speech
+## Google Cloud
 
 Use a key from a Google Cloud project with the Cloud Text-to-Speech API enabled. Restrict the key to that API. Google Cloud TTS has its own entry in Tellry, separate from Gemini.
 
