@@ -53,7 +53,9 @@ Check these with the service: that you have credit, and that the key is still ac
 
 ## Gemini asks Tellry to slow down
 
-If you reach a per-minute limit while reading, leave the player open. Tellry waits up to a minute before trying again. For waits over 10 seconds it tries a [backup voice](voices.md#set-backup-voices) if one is ready. If a preview or **Save as audio** stops at this limit, wait a minute and try again.
+If you reach a per-minute limit while reading, leave the player open. Tellry waits up to a minute before trying again. For waits over 10 seconds it tries a [backup voice](voices.md#set-backup-voices) if one is ready. If a preview stops at this limit, wait a minute and try again.
+
+**Save as audio** and audiobooks wait too, then carry on with the same part. Leave them running. If the limit lasts more than about three minutes, they stop and keep what's finished, so you can carry on later. Before version 4.12 they stopped straight away.
 
 If you reach the daily limit, use another voice or try again after [midnight Pacific time](https://aistudio.google.com/docs/rate-limits). If Tellry says “Gemini is out of credit”, check the project's balance, spending cap and access to the model in Google AI Studio.
 
